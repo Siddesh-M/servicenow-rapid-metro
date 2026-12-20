@@ -1,0 +1,1268 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_hub_flow">
+    <sys_hub_flow action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <active>true</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes>browserActivatedIn=chrome,integrationActivatedIn=standalone,labelCacheCleanUpExecuted=true,timeFromCreateToActivate=2677000,viewActivatedIn=naturalLanguage</attributes>
+        <authored_on_release_version>30000</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <copied_from/>
+        <copied_from_name/>
+        <description/>
+        <display_name_after_preview/>
+        <flow_priority>MEDIUM</flow_priority>
+        <generation_source/>
+        <internal_name>metro_ticket_approval_amp_generation</internal_name>
+        <label_cache>[{"name":"trigger.current","label":"Trigger - Record Created➛Metro Ticket Booking Record","reference":"x_2315281_metro_0_ticket_book","reference_display":"Metro Ticket Booking","type":"reference","base_type":"reference","usedInstances":{"c0591efc-1e36-4c50-a7e1-60d1955732d1":["record"],"2547f2e3-37f7-4c34-bb71-667798e34eb1":["record"],"24bd5fe0-4327-44bb-99ae-a12d2030611a":["record"],"794de4dd-8a10-4183-8e6f-af9ed6b40532":["record"]},"attributes":{}},{"name":"c0591efc-1e36-4c50-a7e1-60d1955732d1.approval_state","label":"1 - Ask For Approval➛Approval State","reference_display":"Approval State","type":"choice","base_type":"choice","choices":[{"label":"-- None --","value":"","order":0.0},{"label":"Not Yet Requested","value":"not requested","order":1.0},{"label":"Requested","value":"requested","order":2.0},{"label":"Approved","value":"approved","order":3.0},{"label":"Rejected","value":"rejected","order":4.0},{"label":"Cancelled","value":"cancelled","order":5.0},{"label":"No Longer Required","value":"not_required","order":6.0},{"label":"Skipped","value":"skipped","order":7.0}],"usedInstances":{},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"{{static.e3853f29c3c15790540bbefdd4013122}}","label":"Metro Approvers","reference":"sys_user_group","reference_display":"Group","type":"reference","base_type":"reference","choices":[{"order":0.0}],"usedInstances":{"c0591efc-1e36-4c50-a7e1-60d1955732d1":["approval_conditions"]}},{"name":"trigger.current.status","label":"Trigger - Record Created➛Metro Ticket Booking Record➛Status","reference":"","reference_display":"Status","type":"choice","base_type":"choice","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"status","choices":[{"label":"-- None --","sequence":-1.0,"used":false,"selected":false,"image":"","rawLabel":"-- None --","missing":false,"reference":false,"value":""},{"parameters":{"name":"x_2315281_metro_0_ticket_book","dependent_values":[""],"dependent_values_map":{"":"Pending"}},"sequence":0.0,"used":false,"selected":false,"label":"Pending","image":"","rawLabel":"Pending","missing":false,"reference":false,"value":"Pending"},{"parameters":{"name":"x_2315281_metro_0_ticket_book","dependent_values":[""],"dependent_values_map":{"":"Approved"}},"sequence":1.0,"used":false,"selected":false,"label":"Approved","image":"","rawLabel":"Approved","missing":false,"reference":false,"value":"Approved"},{"parameters":{"name":"x_2315281_metro_0_ticket_book","dependent_values":[""],"dependent_values_map":{"":"Cancelled"}},"sequence":2.0,"used":false,"selected":false,"label":"Cancelled","image":"","rawLabel":"Cancelled","missing":false,"reference":false,"value":"cancelled"},{"parameters":{"name":"x_2315281_metro_0_ticket_book","dependent_values":[""],"dependent_values_map":{"":"Rejected"}},"sequence":3.0,"used":false,"selected":false,"label":"Rejected","image":"","rawLabel":"Rejected","missing":false,"reference":false,"value":"Rejected"},{"parameters":{"name":"x_2315281_metro_0_ticket_book","dependent_values":[""],"dependent_values_map":{"":"Generated"}},"sequence":4.0,"used":false,"selected":false,"label":"Generated","image":"","rawLabel":"Generated","missing":false,"reference":false,"value":"generated"}],"usedInstances":{"2547f2e3-37f7-4c34-bb71-667798e34eb1":["status"]}},{"name":"trigger.current.requester","label":"Trigger - Record Created➛Metro Ticket Booking Record➛Requester","reference":"sys_user","reference_display":"User","type":"reference","base_type":"reference","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"requester","usedInstances":{}},{"name":"trigger.current.requester.email","label":"Trigger - Record Created➛Metro Ticket Booking Record➛Requester➛Email","reference":"","reference_display":"Email","type":"email","base_type":"email","parent_table_name":"sys_user","column_name":"email","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":["ah_to"]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.ticket_number","label":"3➛Metro Ticket Booking Record➛Ticket Number","reference":"","reference_display":"Ticket Number","type":"string","base_type":"string","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"ticket_number","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.source_station","label":"3➛Metro Ticket Booking Record➛Source Station","reference":"x_2315281_metro_0_metro_station","reference_display":"Metro Station","type":"reference","base_type":"reference","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"source_station","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.source_station.station_name","label":"3➛Metro Ticket Booking Record➛Source Station➛Station Name","reference":"","reference_display":"Station Name","type":"string","base_type":"string","parent_table_name":"x_2315281_metro_0_metro_station","column_name":"station_name","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.destination_station.station_name","label":"3➛Metro Ticket Booking Record➛Destination Station➛Station Name","reference":"","reference_display":"Station Name","type":"string","base_type":"string","parent_table_name":"x_2315281_metro_0_metro_station","column_name":"station_name","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.travel_date","label":"3➛Metro Ticket Booking Record➛Travel Date","reference":"","reference_display":"Travel Date","type":"glide_date","base_type":"glide_date","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"travel_date","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.total_fare","label":"3➛Metro Ticket Booking Record➛Total Fare","reference":"","reference_display":"Total Fare","type":"decimal","base_type":"decimal","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"total_fare","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.qr_code_url","label":"3➛Metro Ticket Booking Record➛QR Code URL","reference":"","reference_display":"QR Code URL","type":"url","base_type":"url","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"qr_code_url","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}}]</label_cache>
+        <master_snapshot>e027c879c3455790540bbefdd401315d</master_snapshot>
+        <master_snapshot_digest/>
+        <name>Metro Ticket Approval &amp; Generation</name>
+        <natlang/>
+        <outputs/>
+        <pre_compiled>false</pre_compiled>
+        <remote_trigger_id>cd27c879c3455790540bbefdd40131e0</remote_trigger_id>
+        <run_as>user</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <show_draft_actions>false</show_draft_actions>
+        <show_triggered_flows>false</show_triggered_flows>
+        <status>published</status>
+        <substatus/>
+        <sys_class_name>sys_hub_flow</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 12:42:08</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>b6ec3f61c3055790540bbefdd40131f7</sys_id>
+        <sys_mod_count>21</sys_mod_count>
+        <sys_name>Metro Ticket Approval &amp; Generation</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name>sys_hub_flow_b6ec3f61c3055790540bbefdd40131f7</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:51</sys_updated_on>
+        <type>flow</type>
+        <updation_source/>
+        <version>2</version>
+        <version_record>a5270c79c3455790540bbefdd401318f</version_record>
+    </sys_hub_flow>
+    <sys_translated_text action="delete_multiple" query="documentkey=b6ec3f61c3055790540bbefdd40131f7"/>
+    <sys_variable_value action="delete_multiple" query="document_key=b6ec3f61c3055790540bbefdd40131f7"/>
+    <sys_flow_record_trigger action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <condition table="x_2315281_metro_0_ticket_book">status=Pending<item display_value="Pending" endquery="false" field="status" goto="false" newquery="false" operator="=" or="false" value="Pending"/>
+        </condition>
+        <name/>
+        <on_delete>false</on_delete>
+        <on_insert>true</on_insert>
+        <on_update>false</on_update>
+        <published_version/>
+        <run_flow_in>background</run_flow_in>
+        <run_on_extended>false</run_on_extended>
+        <run_when_setting>both</run_when_setting>
+        <run_when_user_list/>
+        <run_when_user_setting>any</run_when_user_setting>
+        <sys_class_name>sys_flow_record_trigger</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:48</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>cd27c879c3455790540bbefdd40131e0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_overrides/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:48</sys_updated_on>
+        <table>x_2315281_metro_0_ticket_book</table>
+        <trigger_definition/>
+    </sys_flow_record_trigger>
+    <sys_trigger_runner_mapping action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <data>{"run_flow_in":"background","run_when_user_list":[],"run_when_setting":"both","run_when_user_setting":"any","run_on_extended":"false"}</data>
+        <identifier>b6ec3f61c3055790540bbefdd40131f7</identifier>
+        <identifier_type>flow</identifier_type>
+        <runner>FDTriggerRunner</runner>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:48</sys_created_on>
+        <sys_id>0927c879c3455790540bbefdd40131e2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:48</sys_updated_on>
+        <trigger display_value="">cd27c879c3455790540bbefdd40131e0</trigger>
+    </sys_trigger_runner_mapping>
+    <sys_trigger_runner_mapping action="delete_multiple" query="identifier=b6ec3f61c3055790540bbefdd40131f7^sys_idNOT IN0927c879c3455790540bbefdd40131e2"/>
+    <sys_hub_flow_stage action="delete_multiple" query="flow=b6ec3f61c3055790540bbefdd40131f7"/>
+    <sys_flow_cat_variable_model action="delete_multiple" query="id=b6ec3f61c3055790540bbefdd40131f7^sys_idNOT INfaecbba5c3055790540bbefdd4013192"/>
+    <sys_flow_cat_variable_model action="INSERT_OR_UPDATE">
+        <id>b6ec3f61c3055790540bbefdd40131f7</id>
+        <name>Metro Ticket Approval &amp; Generation</name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 12:42:08</sys_created_on>
+        <sys_id>faecbba5c3055790540bbefdd4013192</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:42:08</sys_updated_on>
+    </sys_flow_cat_variable_model>
+    <sys_flow_cat_variable action="delete_multiple" query="flow_catalog_model=faecbba5c3055790540bbefdd4013192"/>
+    <sys_hub_flow_input action="delete_multiple" query="model=b6ec3f61c3055790540bbefdd40131f7^sys_idNOT IN0cbdb329c3055790540bbefdd401319c,c8bdb329c3055790540bbefdd401316a"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name,uiTypeLabel=Table Name</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>table_name</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">table_name</internal_type>
+        <label>Table Name</label>
+        <mandatory>false</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Metro Ticket Approval &amp; Generation">b6ec3f61c3055790540bbefdd40131f7</model>
+        <model_id>b6ec3f61c3055790540bbefdd40131f7</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_b6ec3f61c3055790540bbefdd40131f7</name>
+        <next_element/>
+        <order>101</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 12:45:30</sys_created_on>
+        <sys_id>0cbdb329c3055790540bbefdd401319c</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:45</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=0cbdb329c3055790540bbefdd401319c"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id,uiTypeLabel=Document ID</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent>table_name</dependent>
+        <dependent_on_field>table_name</dependent_on_field>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>current</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">document_id</internal_type>
+        <label>Record</label>
+        <mandatory>true</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Metro Ticket Approval &amp; Generation">b6ec3f61c3055790540bbefdd40131f7</model>
+        <model_id>b6ec3f61c3055790540bbefdd40131f7</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_b6ec3f61c3055790540bbefdd40131f7</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 12:45:29</sys_created_on>
+        <sys_id>c8bdb329c3055790540bbefdd401316a</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:45</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>true</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=c8bdb329c3055790540bbefdd401316a"/>
+    <sys_hub_flow_output action="delete_multiple" query="model=b6ec3f61c3055790540bbefdd40131f7"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=b6ec3f61c3055790540bbefdd40131f7"/>
+    <sys_hub_trigger_instance_v2 action="delete_multiple" query="flow=b6ec3f61c3055790540bbefdd40131f7^sys_idNOT IN23ad37e5c3055790540bbefdd4013163"/>
+    <sys_hub_trigger_instance_v2 action="INSERT_OR_UPDATE">
+        <comment/>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">b6ec3f61c3055790540bbefdd40131f7</flow>
+        <generation_source/>
+        <name>Created</name>
+        <published_version/>
+        <remote_sys_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 12:45:28</sys_created_on>
+        <sys_id>23ad37e5c3055790540bbefdd4013163</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:45</sys_updated_on>
+        <trigger_definition display_value="Created">798916a0c31322002841b63b12d3ae7c</trigger_definition>
+        <trigger_inputs>H4sIAAAAAAAA/9VYXW/iOBT9K1GediRGygcU6NsM7WgrddoVZXYfOlXkJDZYNTaTOGnZUf/7XucDQj4oFNKlTwjb2Ocen3vuNfe/dYZczPRzfYJchvWOTrnEAUdsslxgGJZq2OForubmiPtIimCpn8sgwh2dBGI+wfMFQxIWE8RCGBSBjwP93OzoMWIRvluGVz7sBL9Ptsn21LNp+P7sWLbZswamM8cyEI7hSOo9Yum4QjzCOp+GcMLy72z5d7VImyRLtK+whPIprPJmlPkB5vr5/UNHX6AADpMKyO/SlITInI2wtZs0PqpwesRDQwsbnm3almUY1qBrume2a1q+jbBhwLoyZ6W4ZA11a1Lws8Tcx/6KrwqrAUb+LWfL1YoZXErK4Bw9h/Rf2H1gqHUEQ1QeTudWX52MsHTYmwnq4duFpIKnIynOdFKwaM5vUvyKakxQxGRONYxEIeyHFwqyApEhIncz8TTOD/xGeRJdNsmEh9jqG5IyoG4kcaiuglAGl+Kk3IQiChL048vR7fjC+efLZPTn5dgZX95NxlejyeWF/pLE5fyK1I4pwgyLk4bzstLHN4qZusBMPDyauwCqo4deQBfyiydpnIv0pbMW/khwnybkVMTv5VPhpvhzErap3zAa9e8VTsxzIJRIRuHPyDBs/y8IMNV0SflvVvmoGEii8rMzhHyMGlTukoLKiwTVRCBruCqSsE3v2cgugu8axv8k+czq3qr4J8Rl6EjhIN93CiyBUGFjFaLwMbtYnwfjdDqFJKF8Ecnw1RRIY6vmwevSDyIOWzirG6omQELkitFrGgK+e8jiO/wrSq/hM1gaycnLIiLX2QHjiGuCa14UAGtSg4vX8sO0BLYSC7mao2lGPWzMsCcLaiE/wuK37zQMVW6sg2nCkiyogmHLIqLcsg/B8HBMb6heSVyK52iekN9t4gemSYiLiWX0lRuYhu0S0+gbPUR82zA8q+AHVYiN2GVJRq34wn6uECYCZjtookx8Bt4oZtBOAo83syMnQQknM5/RcaCZR4JmKWglE7X3ctGVWNPhi03NbgvtyP0G8mMEv/DzGHfpJ3ZwTcLEE/jz4Y5JRICngYi4X7YqdYRG4XNjRTte6SLvcTuK9Qrtj+xSP52ab64vJZc14svWHNMmpjvEXWyAUdrgkW5vOHQ9ZBHSP+tjyyw55hpcLeIP4ZSviCGuU1OTa9bKO67Lij388gCAFe/cG+DhrpnJtdYz07mP4Y5PM8wdgBo4TPlfxSSnjPo4nzuuB1SOjtdZfywfuM6CUqeTwdDrmf2+14c3FLgA6WIXmV2rh4b9M3vQK7lABd426LKGrXd5WYXLMAHS4BA/0qnT+mOhTSmHWMr0QX5gtU9+jtLzCoVW3ZCWeI4INMWudrVeqN1hKJvJU7ut6i/krFL3AclXGN9AonrIG8E/16Br8SHH4U2xC3ENyE6tSykpKt68hJZed7g76A2JXe9SZFjnUmuIzeBPvmvZUSBxo9Tq2pdd0zWuzfrGfuMNGVcST7ER2dIpHYsU8+ikWO2RYh/cneUZ2vikfQvYD1QFk9bkaKVQcOwIUmvmlGjZX6DY19ylJmcYuGXQj8PJmoLRYrVJ++xKLYRhLWuJWitz6k7KpFwIDSa04F1oaafWlXTzHm9z7PdRr2c3dOXD8tu8DuYrUZx85dtbOHGdDreWv/32Le9ZWwALabapkx1L21Gjrq9vh0VdW+Fei/rw2rXtn4UaFCdalR7+AwuAM9qwIAAA</trigger_inputs>
+        <trigger_outputs/>
+        <trigger_type>record_create</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance_v2>
+    <sys_hub_action_instance_v2 action="delete_multiple" query="flow=b6ec3f61c3055790540bbefdd40131f7^sys_idNOT IN08fdf365c3055790540bbefdd4013114,5f07c479c3455790540bbefdd40131b1,7f4500b5c3455790540bbefdd401315f,e9eeb7a9c3055790540bbefdd401318b"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Ask For Approval">f8f2e9920b10030085c083eb37673abd</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f8f2e9920b10030085c083eb37673abd</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">b6ec3f61c3055790540bbefdd40131f7</flow>
+        <generation_source/>
+        <order>1</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 12:46:35</sys_created_on>
+        <sys_id>08fdf365c3055790540bbefdd4013114</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-14 08:07:43</sys_updated_on>
+        <ui_id>c0591efc-1e36-4c50-a7e1-60d1955732d1</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1YXXPaOBT9K4yeCSvb2Ji8Zctkp51tO5OkfQkZjyxdg1phU3+0oQz/vdeWjF1ICWxgJpnNC4PuvZLPPToHWdwuiRTknEDfc1z8GEQOtWyL+uD5Ph9Sxn3Pc/sO6ZKYzQAr2XyeJt+ZClJgWRJjAgdFmcGvQmZzxRafmwifSiVSiMn57V2XzFmKq+SQkvPlRmpfGIqFoLD0wuDoXNU4/ggwX8zLRJanMp6Y8b9mmes6mKSihGV3CdznEAtAPBFTGXTJjMWC5Um6WEdwafExVk1gKuNcNzwFNdffZuw+kz/xyZZHyykRYLPc8LIeBoYzHY5GLGeIqeB5ka4pTCSHTNMkIGKFyt+0Y7rg4zyX2G41JWehqmcnqpjFHzQ3ZL1Aa4uKDEHAvOy5bMJ0FF1Pkx9XNcpLGVf0mKRKOFPrEcuRxLDISzxLUsibDb51ZItxUDDDJwYz3DGMBOW2yeopCHrWmygc9CKV/EB0mZzEPcbLDnu4F6x3ifFRFf7MUlm2+x6Xwcnl4z7F8lsBb0tFeXboDakvzkREw7O+77hnjAM9A89ywRUedy2HrLokW2RvFMuyhijcoeBbUbapaTMEBZrjcgpP5Ty/QFDfwXCx6ho/USuyYTi0aWhR6lDqu5z6DoTOwBs4TPgPyDWSoETLTnVi21atzGH22gPVlr0uDaw/wTXmqoZBVfS7war5nQ86cUKT+ZS+JJfhw59istN453AfaAoeMQPfKTtoHS5fkiKNH/DCEY6WPUDU2n+nUWxKfxPcf1G+86r8/5PyB/4u0XHaiCsFjhJpSX65xK4nE0h7vEiRpHy1OoIL9gBUu+CqRrSJ0OheJLyodkKKDeGPTKbzdtQon+5WvlbFYcJ37FfZP0vZc3eXyqJhIypRIEksh7bwx0RjH5PzMYmTGMakOyZlVVCqrApjBSJcJ6rYcqXHRcrMdKs1bOYKtsiqyoxPQRRKR3+LBJUJTPwYvtuDkdp3owI6I03JNkn1VabGqVmRW2fPtSmoVvrrRrbPIPcEZ1D/JZ1AT73hnO7iEqxf7dFp+INxgptJf6cSoSW79as+T2Ihyw6ylk31BQGyi3jxz+1ymeXoMt4Dx3edyB5yh1vuYEjdPg1DiIToU8uxbHu1utt201OWOsyGezS/Pv7QPdljZBg7Nn85mEltKzZ/VJiksWH/+AfiC3sTfJ4+PL7lQr7zpYs3KtNsNia7D2zHcm3fClDVaRJQ/K3nXyEPwiT5um2k92VR56Yq6fyNJfqPlsM8sgfa2iM3Bu4GeuOKavjQxaiatnExsg48lLQ9HnHDqxeejRfufgG/8vyWahYAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=08fdf365c3055790540bbefdd4013114"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">b6ec3f61c3055790540bbefdd40131f7</flow>
+        <generation_source/>
+        <order>6</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:25</sys_created_on>
+        <sys_id>5f07c479c3455790540bbefdd40131b1</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-14 08:07:43</sys_updated_on>
+        <ui_id>794de4dd-8a10-4183-8e6f-af9ed6b40532</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVy27iMBT9FeQ1ihICiLKbFiGN1IdEKzadKnLsC3jqxBnboTCIf5+bxAkRdDp00QWarLgv+5yTe8jzjghOxqQP3A+ugiELgzDs+X5v1A/iYRgHPR5SgIB0SUoTwE4NTGmO8ZrKvEjsdlaL5RK0x3KtIbX7PVa5MJmk27lrwgxbCcmxTsbPL12SUY3nWdBkvDsqnQtI0hgkts5qRMcI7TYrYq5YniCuSNTJWzc5cZXO9wlWcKiAE/hdAhsLKQcEsqDSQJckNOXUKr0lY6tzTGig/CGV26ZjJVJbEV2BzKpfCd0Y8Rsx9P1iYgHIkTk5mjByUlXpxYRa+oh3MJvrRjklGJhKHQ4Lmkt7085VDQ+ZFSqtRiyNZT2tZJ6k95U2pDmg9WZygyAgKxgXHCqCi8eVepvVIKciLcVxZKViVDYRtbgBcW4LODsCEkq1E5plIl1GmVZrUQ4jlMRbSgy8hVRveKcRy9SjrMDtob7Um2J+UqbnVIuCxB0eg8P7LjFbcyOpMQcqqGH0Ky+QVMQchahUoZQgKneiGGZaZPYbXrUGB3zfdcsfDz7aNXZ1WK3WmQcDbKJeGAx6oyDChdYq8iMr2CvYKFbq9dQKd0VT56ls6VxjC4r0aXucAbm2x1O5Cu9TcA45yd22Zzv3VcH5Y/AF/hhdkj8coYs3yL9s4fc+/Atu7VTpBNOyhLHU5uZH7vshn8FPYBb4qRP+0vU5J5yBsnbCVIDk5h3YtQ0gQXgWoorGkRVcsTN3xeZz8QV+CIZ++VyQK/6br8bLH1RTopc0CQAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=5f07c479c3455790540bbefdd40131b1"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Send Email">c1806bf4a70323008299b39f087901cb</action_type>
+        <action_type_parent display_value="Send Email">98c181d20b100300d97d8bf637673ab5</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>c1806bf4a70323008299b39f087901cb</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">b6ec3f61c3055790540bbefdd40131f7</flow>
+        <generation_source/>
+        <order>4</order>
+        <parent_ui_id>403cfe80-b8ac-4c60-a82e-7a46625f07ae</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:18:48</sys_created_on>
+        <sys_id>7f4500b5c3455790540bbefdd401315f</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-14 08:07:43</sys_updated_on>
+        <ui_id>24bd5fe0-4327-44bb-99ae-a12d2030611a</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1c227jthb9FcKvJ/LIullKn9oEwRlgLqdJ2j50CoEiqZhnZFGVqEncIEDfzyccoB/XL+mmLrYcJx5p4rpxhk+ByE1yb3KvtUSZ4c+3I05HxyOH+qYXxQ6emrZlm6ZvBUFkB7HpTwNzQujoaJTiOQPLnBGRq+dPOClVwe2tzPnVFcvHpMxzlsq7O6ilvMgSvPixMYISMuMJhfrR8c+/HI0ynEN/kuWj49t7VX0dSnDEEjC9xPkVk+i8dey+o3KRqWcqSDkH90LeFr5pOjhtatDrU6iBRsor82jEbiRLKQN3YpwU7Gg0xynFUuSLZUnOMH2fJquCGU8ldPltUQjCsWQFkjOG2BzzBF1zOUMY1Y6NYagZS7LexnN8U/DfIBLbUuPGDCaMqMB4SjgF90ed4rCZf6h+vaqOT7HEFzIviSzz5bIITlhRTz1lMS4TedItqw3eZ5KLtG4icZS0rUVSztN39YyPlh10lr0swBmWqYlUMwODwyzFFzNxfd46e8bTasqbKUwEwcnyKb5gOCezM84SlRdpOY/A9miEJaRdVErlJmRQAlarccLKVTUWWLKEVes+x1nG06swy8UnXg0I7s/HVwk8jONEXEP7gl+lY0xUrGNYajw+g/LTqvhHnHMV+FvoBhrfHY2KRXGS4KJYhQ/zH/5aKu/ryVh3R7UOq+xUjUnOM/ktDPWJNcHeHTVonATbkp86qyTv9LlC5E1o2RPX8ichICwXoRlKTj4yGUZCfNzE5ltlhC4rE/QdmMAkDcZrD5dXeFXp83AIDVY3yt5026J3dUWD1MlApNYp2AD1EgAnawKpoYZk414DzscNloD0zXVAPgLE5wHAJax6I3AdaX8PmiCLirCGRBNbNfgXoOxz2DI9L4q8yJ3aq0QNSEynUezhKbFXiXkNjJzPcf4xrBi5A7DJJogarhkGmh6+tKABFk9KytBPrVPb/GxQBHAHWkzvQwg8fXVWze4SQtaTxK5OTSQFgsVMFqBaS5dU4UrT5AxLxAtUwGqN0aVAvImq0+IILUSJ5mUhwUxCzRr4Oqq551GXaHeeL9qbJGxKTx/M0IOgg93D3t2uT3gFJzwLpdj2fjvO2a8lKyBzxlWC3d2hTT7o2WoYX/QIYimyYjOihhYK8KxS+C4rXLSFDSPY2xmh1tBNQqihuS6O5vMFzKHgQTme8DmvUqNG8u4hQrdmFzPXEoqQDkR2sN/rMXib2icnm54MSW3nC8VO5/bh5vZk6+cE5q1lVLTr5O4xepvc393L7mhwers6vb+69Ha3JxhZS6mijP7LiOyk+DnOOEVr3wFORBrzfM4oMtC/2sJ37ceXe4AY3H7ga8/no2vhc7GM7aF4h8DI0y9AzwhFu4cM3ppUsbXOwoIuOnj5UJqmTTKkfDYkTxdzwnIhZAQT87GqpB9GH2ozVhsXGU4RUf639apxCKmvPM54knwYoUIuErasrxPjGLarCU/ZN1BPRAoZKRnl1Qq3llVgUF25o7qq/Gxrb29jGsocp0Us8vmxGZkTzKLAcP2YGQ6NiBFZlBrxhLKpbXoetty7u37Ow1AIYUJYJovVEGFcptWaFuATOKpy56ZtaO45jGaNYOPFaduVAtl/oP/XtE+YlStG43P1F8Ny5J9rqloVfYzAuRu5dFSIRPLMWDlbbd6qwkuR3TdrvGptbSDbHzKwYM2vIUjVWN6V/AY99JV302qNqHt5X0icy9Zyw4G66SvVtkdfOM/Fdf81qUjfIAAhObTR2kh//vH/R/zsFIzH42fm0bC5BW5se19f5C8dBxhfihStMnWTAMIYE0xZ2Aesihe6Tj/aG0pFh2vUtz/OwB4pwajnsu3iPQgCWpqith+UqfhzBIVoI2Fh5rcgBWoHIaSmbqPWIYMDXB9o8TDrp6Li/CYffv9f73Wq12XYWvZIon9Krhi1J9SaGrblR4bjBa4R+QE2TDPAxIV8CKhzCHLVMwwtV4Pk6lRNVIorVF/I+u+qti1Rb4xay16mlq2t8T6krAeQD0XKHkAPlA5Bjda3pwqDGzhW5HvYoL4fGM7E9g1sMWbYzJ/Evktc2wkOQN/6hqH1bZC+XYgyJ6wFp9awF6ph66u8BxXrA9dDUbFhGNGK9VSqp5RagW0xg3oB5I5DYTOP7alhulGEfd+hlnMIO7K+YWjFeoJi6c3Y1yVke96M9cHwYcqY3oftWdVsK3ItOsVGYGFsOCSmRuARx7CiiWnSIGJO5B+AqvUNQ6vasJ/FcvyJJQhmSGvXC9Wu7hLvQbr6APVQpGsAOrRQPZXhg8Ce4qkVGJQEkDhxPDVw5BPD9qdT13Ss2PTJAQhV3zC0UA0Squ/P0YkAQvjh/I0WqpcpVN0l3oNQ9QHqoQjVAHRooXryT0LYdqduwAzHmjqGwzwGm3PLNPCUMRLBhp141gEIVd8wtFAN21EJiRN0Blmpdepl6lRnhfcgU31geigy1R8bB6tSr7L6afN/Ser6bNeSthuVeTYkrinzRVKmPpitD2b//a/3mgs1Fz57LtQHe/XBXs2Pmh81Pz7Cj/rQqD40qtlQs6Fmw3/gbVGfPNTUqKlRU+MBUKM+2KYPtmke1Dz4tfOgPjelz01pHtQ8+LXzoD6Xo8/lPF6wOpcz7I7WHtdpLq84ri/T3Lhds7mddSbnyb27Wf99+fbN6mbW6c4uOPZc1/b03axPvuE4u6YWzUWWNbHt+JbjX/4C6ujExqZsAAA=</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=7f4500b5c3455790540bbefdd401315f"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">b6ec3f61c3055790540bbefdd40131f7</flow>
+        <generation_source/>
+        <order>3</order>
+        <parent_ui_id>403cfe80-b8ac-4c60-a82e-7a46625f07ae</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 12:50:47</sys_created_on>
+        <sys_id>e9eeb7a9c3055790540bbefdd401318b</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-14 08:07:43</sys_updated_on>
+        <ui_id>2547f2e3-37f7-4c34-bb71-667798e34eb1</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1Ty27iMBT9FeQ1QnkAouxmipBG6kNqEZtOZTn2Baw6ccZ2KAzi3+cmcQJDH6KLSlNpWMX3YZ9zOOdhR6QgY9IHEYQX4ZDHYRxHQRCN+mEyjJMwEjEDCEmXZCwFnDTAtRF4XjNVlIXdzhm5XILp8cIYyNx+j10hba7Ydu6HsMJXUgnsk/HDY5fkzOB9DgwZ705a5wJSLAGFo3cNolOEbpuXZ6F5kSIuKpvild+c+E7nxwQ7uFTCCYMugY2DTAACWTBloUtSlgnmtNmSsTMFFgwwcZupbTuxkpmria5A5fVXyjZW/kYM/aDcWABy5F6O9ki9VHV5MWGO3eMb3BWmVU5LDrZWR8CCFcpdHtfqgdvcSZ3VK44lqtnWqkizm1ob0l5w9M8UFkFAXjIuOdQEF/cr/XzXgJzKrBLHk1WaM9WemEMHJIUr4ewIKKjUTlmey2xJc6PXslpGKGlvqfDQWyj9jG9aucx6jJe4e6gv602xPqnKc2ZkSeIar8HlfZfYrb1UzNoDFdSQ/ipKJDUxT4FWKlQS0MoT5TI3Mnff8Kk1eOD7rjd/EL3rNThYq/K8PTK/dcwV9mcRBLFYQgaGORAv7f/W2McycQbOJhNTCUrYV4D7TDhIEZ8DWhP5OxYz3+zMfbNNxidEIxwG1e9/QP7dgCSD94zHLw4+O7rzEJINjeJwEI1Ciu42mgbUSf4EjiZaP70My3U51JlVI53vOIIifTgrZ0BusjKrrPA6hSYup7Wr493OTd3wMRl8QkpGXykfntCXD8hbsXj8A860eXY2CQAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=e9eeb7a9c3055790540bbefdd401318b"/>
+    <sys_hub_sub_flow_instance_v2 action="delete_multiple" query="flow=b6ec3f61c3055790540bbefdd40131f7"/>
+    <sys_hub_flow_logic_instance_v2 action="delete_multiple" query="flow=b6ec3f61c3055790540bbefdd40131f7^sys_idNOT IN298eb729c3055790540bbefdd40131ae,b8070479c3455790540bbefdd4013100"/>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">e58eb729c3055790540bbefdd40131ad</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">b6ec3f61c3055790540bbefdd40131f7</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>2</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 12:49:09</sys_created_on>
+        <sys_id>298eb729c3055790540bbefdd40131ae</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:45</sys_updated_on>
+        <ui_id>403cfe80-b8ac-4c60-a82e-7a46625f07ae</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1UTW/bMAz9K4XOiSHbcbrkFmwoUGBbgbXoZSsMWqITYbLkWXLTLMh/H+WPtF1TDBt63M16FMn3yGftmW193Xp3Y1fOqbVhy693E6ZMwOh7zwxUyJZMWCOVV9awCbsH3QZsvxc8W8RYimmM6Xw6ExmfwjnG0zmX8SLLztNExhHUdWMpJ3cePB4O31rOU9mjKKmeVK7WsLt947Jio7RscJBUQ0NKPDZsuf8t5Hc15hoK1NT92jfKrCldSTotICuzmGciTeZpwnnybhYX87SIE5kCzuZ0b0x8/2RCJ4YWmhDkxvK2kYFLwicMHzwaSZyXJWiHE1aBkeBts2NL37QENAjyyujd8cZGGU/VqM4Gdd1/VfDg1E8MNTkPOSWSRIF99HjMh3H3sNhYJfCq7lh2iIdCDznC6rYyn3sxYVFYQqv9uChCWkf1sA70A6GBXXm9sdsvY8MLZTqpQ1BbAfp4Ak8DKVqPLuwFNVZUKK9ojTSmPOxSdcnEpYrWmg5Rqe2Wmga3RiAC8YimBdEF4R86+BYaFVR8ojKUTLt0uRONqkdtXXN26KaS/2gDn17foCTvh0EX+rQVtbnHgfRh8vKvyDvg8de4LM9Wrxr8efAtbFpyKOOFiE/bFNJTNj372CEvzTpqecWx8R8cOyB/adks++/Yp44NNAtwSuTdW0zlwkvwz5a9C9bsW7jeTRKFcsTkJmCX43sfAjvavxJPoa1tvgcNj9jhF8nhvBE5BgAA</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">dc27c879c3455790540bbefdd4013113</block>
+        <comment/>
+        <connected_to>403cfe80-b8ac-4c60-a82e-7a46625f07ae</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">b6ec3f61c3055790540bbefdd40131f7</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else">1f781bf3c32232002841b63b12d3aee6</logic_definition>
+        <order>5</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:14</sys_created_on>
+        <sys_id>b8070479c3455790540bbefdd4013100</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:45</sys_updated_on>
+        <ui_id>a8b4051d-0507-4199-9c07-4b50f0ea7c2d</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/6tWyi8tKSgtKQ7JdywuzkzPU7KKjtVRyswDiUHYZYlFmYlJOalQbkpqcmZxZn5eCEjME0ldSmVeYm5mMrJQeX5RdlpOfjlCrBYAD1ouqHEAAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=b6ec3f61c3055790540bbefdd40131f7^sys_idNOT IN3be6c031c3455790540bbefdd40131a0,3fe6c031c3455790540bbefdd40131a1,7fe6c031c3455790540bbefdd40131a0,b3e6c031c3455790540bbefdd40131a1,bfe6c031c3455790540bbefdd401319f,f3e6c031c3455790540bbefdd40131a0,f7e6c031c3455790540bbefdd40131a1,ffe6c031c3455790540bbefdd401319e"/>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>b6ec3f61c3055790540bbefdd40131f7</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.ticket_number}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:25:54</sys_created_on>
+        <sys_id>3be6c031c3455790540bbefdd40131a0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:25:54</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>0b01aeb9-58fe-4dbc-b2dd-f1de73066a25</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>b6ec3f61c3055790540bbefdd40131f7</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.travel_date}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:25:54</sys_created_on>
+        <sys_id>3fe6c031c3455790540bbefdd40131a1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:25:54</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>32b52d7a-92aa-4cfd-96c4-2b100d9be4b8</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>b6ec3f61c3055790540bbefdd40131f7</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.source_station}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:25:54</sys_created_on>
+        <sys_id>7fe6c031c3455790540bbefdd40131a0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:25:54</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>5942b86a-d889-4138-a2ee-3e81f85c5349</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>b6ec3f61c3055790540bbefdd40131f7</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.qr_code_url}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:25:54</sys_created_on>
+        <sys_id>b3e6c031c3455790540bbefdd40131a1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:25:54</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>9937a729-dc9a-4ff7-ab8c-38775042f08c</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>b6ec3f61c3055790540bbefdd40131f7</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.qr_code_url}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:25:54</sys_created_on>
+        <sys_id>bfe6c031c3455790540bbefdd401319f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:25:54</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>72987e1c-3c4b-467f-9a7a-7c2be865914c</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>b6ec3f61c3055790540bbefdd40131f7</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.total_fare}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:25:54</sys_created_on>
+        <sys_id>f3e6c031c3455790540bbefdd40131a0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:25:54</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>5a35759e-4274-4e6e-ba20-a7eecb699c62</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>b6ec3f61c3055790540bbefdd40131f7</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.source_station.station_name}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:25:54</sys_created_on>
+        <sys_id>f7e6c031c3455790540bbefdd40131a1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:25:54</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>ddd2932e-d699-44dc-ba37-05bba884d244</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>b6ec3f61c3055790540bbefdd40131f7</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.destination_station.station_name}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:25:53</sys_created_on>
+        <sys_id>ffe6c031c3455790540bbefdd401319e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:25:53</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>0ed31d27-328b-4695-b89a-009ac5cad9d4</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_flow_variable action="delete_multiple" query="model=b6ec3f61c3055790540bbefdd40131f7"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_variable_b6ec3f61c3055790540bbefdd40131f7"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>current</element>
+        <help/>
+        <hint/>
+        <label>Record</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_b6ec3f61c3055790540bbefdd40131f7</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 12:45:30</sys_created_on>
+        <sys_id>c4bdb329c3055790540bbefdd4013197</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:45:30</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>table_name</element>
+        <help/>
+        <hint/>
+        <label>Table Name</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_b6ec3f61c3055790540bbefdd40131f7</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 12:45:30</sys_created_on>
+        <sys_id>c8bdb329c3055790540bbefdd40131a3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:45:30</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_b6ec3f61c3055790540bbefdd40131f7"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_b6ec3f61c3055790540bbefdd40131f7"/>
+    <sys_hub_flow_snapshot action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <active>true</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes>browserActivatedIn=chrome,integrationActivatedIn=standalone,labelCacheCleanUpExecuted=true,viewActivatedIn=naturalLanguage</attributes>
+        <authored_on_release_version>30000</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <copied_from/>
+        <copied_from_name/>
+        <description/>
+        <flow_priority>MEDIUM</flow_priority>
+        <internal_name>metro_ticket_approval_amp_generation</internal_name>
+        <label_cache>[{"name":"trigger.current","label":"Trigger - Record Created➛Metro Ticket Booking Record","reference":"x_2315281_metro_0_ticket_book","reference_display":"Metro Ticket Booking","type":"reference","base_type":"reference","usedInstances":{"c0591efc-1e36-4c50-a7e1-60d1955732d1":["record"],"2547f2e3-37f7-4c34-bb71-667798e34eb1":["record"],"24bd5fe0-4327-44bb-99ae-a12d2030611a":["record"],"794de4dd-8a10-4183-8e6f-af9ed6b40532":["record"]},"attributes":{}},{"name":"c0591efc-1e36-4c50-a7e1-60d1955732d1.approval_state","label":"1 - Ask For Approval➛Approval State","reference_display":"Approval State","type":"choice","base_type":"choice","choices":[{"label":"-- None --","value":"","order":0.0},{"label":"Not Yet Requested","value":"not requested","order":1.0},{"label":"Requested","value":"requested","order":2.0},{"label":"Approved","value":"approved","order":3.0},{"label":"Rejected","value":"rejected","order":4.0},{"label":"Cancelled","value":"cancelled","order":5.0},{"label":"No Longer Required","value":"not_required","order":6.0},{"label":"Skipped","value":"skipped","order":7.0}],"usedInstances":{},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"{{static.e3853f29c3c15790540bbefdd4013122}}","label":"Metro Approvers","reference":"sys_user_group","reference_display":"Group","type":"reference","base_type":"reference","choices":[{"order":0.0}],"usedInstances":{"c0591efc-1e36-4c50-a7e1-60d1955732d1":["approval_conditions"]}},{"name":"trigger.current.status","label":"Trigger - Record Created➛Metro Ticket Booking Record➛Status","reference":"","reference_display":"Status","type":"choice","base_type":"choice","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"status","choices":[{"label":"-- None --","sequence":-1.0,"used":false,"selected":false,"image":"","rawLabel":"-- None --","missing":false,"reference":false,"value":""},{"parameters":{"name":"x_2315281_metro_0_ticket_book","dependent_values":[""],"dependent_values_map":{"":"Pending"}},"sequence":0.0,"used":false,"selected":false,"label":"Pending","image":"","rawLabel":"Pending","missing":false,"reference":false,"value":"Pending"},{"parameters":{"name":"x_2315281_metro_0_ticket_book","dependent_values":[""],"dependent_values_map":{"":"Approved"}},"sequence":1.0,"used":false,"selected":false,"label":"Approved","image":"","rawLabel":"Approved","missing":false,"reference":false,"value":"Approved"},{"parameters":{"name":"x_2315281_metro_0_ticket_book","dependent_values":[""],"dependent_values_map":{"":"Cancelled"}},"sequence":2.0,"used":false,"selected":false,"label":"Cancelled","image":"","rawLabel":"Cancelled","missing":false,"reference":false,"value":"cancelled"},{"parameters":{"name":"x_2315281_metro_0_ticket_book","dependent_values":[""],"dependent_values_map":{"":"Rejected"}},"sequence":3.0,"used":false,"selected":false,"label":"Rejected","image":"","rawLabel":"Rejected","missing":false,"reference":false,"value":"Rejected"},{"parameters":{"name":"x_2315281_metro_0_ticket_book","dependent_values":[""],"dependent_values_map":{"":"Generated"}},"sequence":4.0,"used":false,"selected":false,"label":"Generated","image":"","rawLabel":"Generated","missing":false,"reference":false,"value":"generated"}],"usedInstances":{"2547f2e3-37f7-4c34-bb71-667798e34eb1":["status"]}},{"name":"trigger.current.requester","label":"Trigger - Record Created➛Metro Ticket Booking Record➛Requester","reference":"sys_user","reference_display":"User","type":"reference","base_type":"reference","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"requester","usedInstances":{}},{"name":"trigger.current.requester.email","label":"Trigger - Record Created➛Metro Ticket Booking Record➛Requester➛Email","reference":"","reference_display":"Email","type":"email","base_type":"email","parent_table_name":"sys_user","column_name":"email","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":["ah_to"]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.ticket_number","label":"3➛Metro Ticket Booking Record➛Ticket Number","reference":"","reference_display":"Ticket Number","type":"string","base_type":"string","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"ticket_number","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.source_station","label":"3➛Metro Ticket Booking Record➛Source Station","reference":"x_2315281_metro_0_metro_station","reference_display":"Metro Station","type":"reference","base_type":"reference","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"source_station","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.source_station.station_name","label":"3➛Metro Ticket Booking Record➛Source Station➛Station Name","reference":"","reference_display":"Station Name","type":"string","base_type":"string","parent_table_name":"x_2315281_metro_0_metro_station","column_name":"station_name","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.destination_station.station_name","label":"3➛Metro Ticket Booking Record➛Destination Station➛Station Name","reference":"","reference_display":"Station Name","type":"string","base_type":"string","parent_table_name":"x_2315281_metro_0_metro_station","column_name":"station_name","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.travel_date","label":"3➛Metro Ticket Booking Record➛Travel Date","reference":"","reference_display":"Travel Date","type":"glide_date","base_type":"glide_date","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"travel_date","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.total_fare","label":"3➛Metro Ticket Booking Record➛Total Fare","reference":"","reference_display":"Total Fare","type":"decimal","base_type":"decimal","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"total_fare","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}},{"name":"2547f2e3-37f7-4c34-bb71-667798e34eb1.record.qr_code_url","label":"3➛Metro Ticket Booking Record➛QR Code URL","reference":"","reference_display":"QR Code URL","type":"url","base_type":"url","parent_table_name":"x_2315281_metro_0_ticket_book","column_name":"qr_code_url","usedInstances":{"24bd5fe0-4327-44bb-99ae-a12d2030611a":[null]}}]</label_cache>
+        <master>true</master>
+        <name>Metro Ticket Approval &amp; Generation</name>
+        <natlang/>
+        <outputs/>
+        <parent_flow display_value="Metro Ticket Approval &amp; Generation">b6ec3f61c3055790540bbefdd40131f7</parent_flow>
+        <remote_trigger_id/>
+        <run_as>user</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <status>published</status>
+        <sys_class_name>sys_hub_flow_snapshot</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:46</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>e027c879c3455790540bbefdd401315d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:46</sys_updated_on>
+        <type>flow</type>
+        <version>2</version>
+    </sys_hub_flow_snapshot>
+    <sys_translated_text action="delete_multiple" query="documentkey=e027c879c3455790540bbefdd401315d"/>
+    <sys_variable_value action="delete_multiple" query="document_key=e027c879c3455790540bbefdd401315d"/>
+    <sys_hub_flow_stage action="delete_multiple" query="flow=e027c879c3455790540bbefdd401315d"/>
+    <sys_flow_cat_variable_model action="delete_multiple" query="id=e027c879c3455790540bbefdd401315d^sys_idNOT IN2427c879c3455790540bbefdd401315f"/>
+    <sys_flow_cat_variable_model action="INSERT_OR_UPDATE">
+        <id>e027c879c3455790540bbefdd401315d</id>
+        <name>Metro Ticket Approval &amp; Generation</name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:46</sys_created_on>
+        <sys_id>2427c879c3455790540bbefdd401315f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:46</sys_updated_on>
+    </sys_flow_cat_variable_model>
+    <sys_flow_cat_variable action="delete_multiple" query="flow_catalog_model=2427c879c3455790540bbefdd401315f"/>
+    <sys_hub_flow_input action="delete_multiple" query="model=e027c879c3455790540bbefdd401315d^sys_idNOT IN2027c879c3455790540bbefdd4013161,6427c879c3455790540bbefdd4013175"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id,uiTypeLabel=Document ID</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent>table_name</dependent>
+        <dependent_on_field>table_name</dependent_on_field>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>current</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">document_id</internal_type>
+        <label>Record</label>
+        <mandatory>true</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Metro Ticket Approval &amp; Generation">e027c879c3455790540bbefdd401315d</model>
+        <model_id>e027c879c3455790540bbefdd401315d</model_id>
+        <model_table>sys_hub_flow_snapshot</model_table>
+        <name>var__m_sys_hub_flow_input_e027c879c3455790540bbefdd401315d</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:46</sys_created_on>
+        <sys_id>2027c879c3455790540bbefdd4013161</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:46</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>true</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=2027c879c3455790540bbefdd4013161"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name,uiTypeLabel=Table Name</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>table_name</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">table_name</internal_type>
+        <label>Table Name</label>
+        <mandatory>false</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Metro Ticket Approval &amp; Generation">e027c879c3455790540bbefdd401315d</model>
+        <model_id>e027c879c3455790540bbefdd401315d</model_id>
+        <model_table>sys_hub_flow_snapshot</model_table>
+        <name>var__m_sys_hub_flow_input_e027c879c3455790540bbefdd401315d</name>
+        <next_element/>
+        <order>101</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:46</sys_created_on>
+        <sys_id>6427c879c3455790540bbefdd4013175</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:46</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=6427c879c3455790540bbefdd4013175"/>
+    <sys_hub_flow_output action="delete_multiple" query="model=e027c879c3455790540bbefdd401315d"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=e027c879c3455790540bbefdd401315d"/>
+    <sys_hub_trigger_instance_v2 action="delete_multiple" query="flow=e027c879c3455790540bbefdd401315d^sys_idNOT IN7827c879c3455790540bbefdd40131a0"/>
+    <sys_hub_trigger_instance_v2 action="INSERT_OR_UPDATE">
+        <comment/>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">e027c879c3455790540bbefdd401315d</flow>
+        <generation_source/>
+        <name>Created</name>
+        <published_version/>
+        <remote_sys_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:47</sys_created_on>
+        <sys_id>7827c879c3455790540bbefdd40131a0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:47</sys_updated_on>
+        <trigger_definition display_value="Created">798916a0c31322002841b63b12d3ae7c</trigger_definition>
+        <trigger_inputs>H4sIAAAAAAAA/9VYXW/iOBT9K1GediRGygcU6NsM7WgrddoVZXYfOlXkJDZYNTaTOGnZUf/7XucDQj4oFNKlTwjb2Ocen3vuNfe/dYZczPRzfYJchvWOTrnEAUdsslxgGJZq2OForubmiPtIimCpn8sgwh2dBGI+wfMFQxIWE8RCGBSBjwP93OzoMWIRvluGVz7sBL9Ptsn21LNp+P7sWLbZswamM8cyEI7hSOo9Yum4QjzCOp+GcMLy72z5d7VImyRLtK+whPIprPJmlPkB5vr5/UNHX6AADpMKyO/SlITInI2wtZs0PqpwesRDQwsbnm3almUY1qBrume2a1q+jbBhwLoyZ6W4ZA11a1Lws8Tcx/6KrwqrAUb+LWfL1YoZXErK4Bw9h/Rf2H1gqHUEQ1QeTudWX52MsHTYmwnq4duFpIKnIynOdFKwaM5vUvyKakxQxGRONYxEIeyHFwqyApEhIncz8TTOD/xGeRJdNsmEh9jqG5IyoG4kcaiuglAGl+Kk3IQiChL048vR7fjC+efLZPTn5dgZX95NxlejyeWF/pLE5fyK1I4pwgyLk4bzstLHN4qZusBMPDyauwCqo4deQBfyiydpnIv0pbMW/khwnybkVMTv5VPhpvhzErap3zAa9e8VTsxzIJRIRuHPyDBs/y8IMNV0SflvVvmoGEii8rMzhHyMGlTukoLKiwTVRCBruCqSsE3v2cgugu8axv8k+czq3qr4J8Rl6EjhIN93CiyBUGFjFaLwMbtYnwfjdDqFJKF8Ecnw1RRIY6vmwevSDyIOWzirG6omQELkitFrGgK+e8jiO/wrSq/hM1gaycnLIiLX2QHjiGuCa14UAGtSg4vX8sO0BLYSC7mao2lGPWzMsCcLaiE/wuK37zQMVW6sg2nCkiyogmHLIqLcsg/B8HBMb6heSVyK52iekN9t4gemSYiLiWX0lRuYhu0S0+gbPUR82zA8q+AHVYiN2GVJRq34wn6uECYCZjtookx8Bt4oZtBOAo83syMnQQknM5/RcaCZR4JmKWglE7X3ctGVWNPhi03NbgvtyP0G8mMEv/DzGHfpJ3ZwTcLEE/jz4Y5JRICngYi4X7YqdYRG4XNjRTte6SLvcTuK9Qrtj+xSP52ab64vJZc14svWHNMmpjvEXWyAUdrgkW5vOHQ9ZBHSP+tjyyw55hpcLeIP4ZSviCGuU1OTa9bKO67Lij388gCAFe/cG+DhrpnJtdYz07mP4Y5PM8wdgBo4TPlfxSSnjPo4nzuuB1SOjtdZfywfuM6CUqeTwdDrmf2+14c3FLgA6WIXmV2rh4b9M3vQK7lABd426LKGrXd5WYXLMAHS4BA/0qnT+mOhTSmHWMr0QX5gtU9+jtLzCoVW3ZCWeI4INMWudrVeqN1hKJvJU7ut6i/krFL3AclXGN9AonrIG8E/16Br8SHH4U2xC3ENyE6tSykpKt68hJZed7g76A2JXe9SZFjnUmuIzeBPvmvZUSBxo9Tq2pdd0zWuzfrGfuMNGVcST7ER2dIpHYsU8+ikWO2RYh/cneUZ2vikfQvYD1QFk9bkaKVQcOwIUmvmlGjZX6DY19ylJmcYuGXQj8PJmoLRYrVJ++xKLYRhLWuJWitz6k7KpFwIDSa04F1oaafWlXTzHm9z7PdRr2c3dOXD8tu8DuYrUZx85dtbOHGdDreWv/32Le9ZWwALabapkx1L21Gjrq9vh0VdW+Fei/rw2rXtn4UaFCdalR7+AwuAM9qwIAAA</trigger_inputs>
+        <trigger_outputs/>
+        <trigger_type>record_create</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance_v2>
+    <sys_hub_action_instance_v2 action="delete_multiple" query="flow=e027c879c3455790540bbefdd401315d^sys_idNOT IN3427c879c3455790540bbefdd4013199,3427c879c3455790540bbefdd401319e,b827c879c3455790540bbefdd401319d,bc27c879c3455790540bbefdd4013197"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">e027c879c3455790540bbefdd401315d</flow>
+        <generation_source/>
+        <order>3</order>
+        <parent_ui_id>403cfe80-b8ac-4c60-a82e-7a46625f07ae</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:46</sys_created_on>
+        <sys_id>3427c879c3455790540bbefdd4013199</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:46</sys_updated_on>
+        <ui_id>2547f2e3-37f7-4c34-bb71-667798e34eb1</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1Ty27iMBT9FeQ1QnkAouxmipBG6kNqEZtOZTn2Baw6ccZ2KAzi3+cmcQJDH6KLSlNpWMX3YZ9zOOdhR6QgY9IHEYQX4ZDHYRxHQRCN+mEyjJMwEjEDCEmXZCwFnDTAtRF4XjNVlIXdzhm5XILp8cIYyNx+j10hba7Ydu6HsMJXUgnsk/HDY5fkzOB9DgwZ705a5wJSLAGFo3cNolOEbpuXZ6F5kSIuKpvild+c+E7nxwQ7uFTCCYMugY2DTAACWTBloUtSlgnmtNmSsTMFFgwwcZupbTuxkpmria5A5fVXyjZW/kYM/aDcWABy5F6O9ki9VHV5MWGO3eMb3BWmVU5LDrZWR8CCFcpdHtfqgdvcSZ3VK44lqtnWqkizm1ob0l5w9M8UFkFAXjIuOdQEF/cr/XzXgJzKrBLHk1WaM9WemEMHJIUr4ewIKKjUTlmey2xJc6PXslpGKGlvqfDQWyj9jG9aucx6jJe4e6gv602xPqnKc2ZkSeIar8HlfZfYrb1UzNoDFdSQ/ipKJDUxT4FWKlQS0MoT5TI3Mnff8Kk1eOD7rjd/EL3rNThYq/K8PTK/dcwV9mcRBLFYQgaGORAv7f/W2McycQbOJhNTCUrYV4D7TDhIEZ8DWhP5OxYz3+zMfbNNxidEIxwG1e9/QP7dgCSD94zHLw4+O7rzEJINjeJwEI1Ciu42mgbUSf4EjiZaP70My3U51JlVI53vOIIifTgrZ0BusjKrrPA6hSYup7Wr493OTd3wMRl8QkpGXykfntCXD8hbsXj8A860eXY2CQAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=3427c879c3455790540bbefdd4013199"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">e027c879c3455790540bbefdd401315d</flow>
+        <generation_source/>
+        <order>6</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:47</sys_created_on>
+        <sys_id>3427c879c3455790540bbefdd401319e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:47</sys_updated_on>
+        <ui_id>794de4dd-8a10-4183-8e6f-af9ed6b40532</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVy27iMBT9FeQ1ihICiLKbFiGN1IdEKzadKnLsC3jqxBnboTCIf5+bxAkRdDp00QWarLgv+5yTe8jzjghOxqQP3A+ugiELgzDs+X5v1A/iYRgHPR5SgIB0SUoTwE4NTGmO8ZrKvEjsdlaL5RK0x3KtIbX7PVa5MJmk27lrwgxbCcmxTsbPL12SUY3nWdBkvDsqnQtI0hgkts5qRMcI7TYrYq5YniCuSNTJWzc5cZXO9wlWcKiAE/hdAhsLKQcEsqDSQJckNOXUKr0lY6tzTGig/CGV26ZjJVJbEV2BzKpfCd0Y8Rsx9P1iYgHIkTk5mjByUlXpxYRa+oh3MJvrRjklGJhKHQ4Lmkt7085VDQ+ZFSqtRiyNZT2tZJ6k95U2pDmg9WZygyAgKxgXHCqCi8eVepvVIKciLcVxZKViVDYRtbgBcW4LODsCEkq1E5plIl1GmVZrUQ4jlMRbSgy8hVRveKcRy9SjrMDtob7Um2J+UqbnVIuCxB0eg8P7LjFbcyOpMQcqqGH0Ky+QVMQchahUoZQgKneiGGZaZPYbXrUGB3zfdcsfDz7aNXZ1WK3WmQcDbKJeGAx6oyDChdYq8iMr2CvYKFbq9dQKd0VT56ls6VxjC4r0aXucAbm2x1O5Cu9TcA45yd22Zzv3VcH5Y/AF/hhdkj8coYs3yL9s4fc+/Atu7VTpBNOyhLHU5uZH7vshn8FPYBb4qRP+0vU5J5yBsnbCVIDk5h3YtQ0gQXgWoorGkRVcsTN3xeZz8QV+CIZ++VyQK/6br8bLH1RTopc0CQAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=3427c879c3455790540bbefdd401319e"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Send Email">c1806bf4a70323008299b39f087901cb</action_type>
+        <action_type_parent display_value="Send Email">98c181d20b100300d97d8bf637673ab5</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>c1806bf4a70323008299b39f087901cb</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">e027c879c3455790540bbefdd401315d</flow>
+        <generation_source/>
+        <order>4</order>
+        <parent_ui_id>403cfe80-b8ac-4c60-a82e-7a46625f07ae</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:47</sys_created_on>
+        <sys_id>b827c879c3455790540bbefdd401319d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:47</sys_updated_on>
+        <ui_id>24bd5fe0-4327-44bb-99ae-a12d2030611a</ui_id>
+        <updation_source/>
+        <values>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</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=b827c879c3455790540bbefdd401319d"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Ask For Approval">f8f2e9920b10030085c083eb37673abd</action_type>
+        <action_type_parent display_value="Ask For Approval">bae0a1120b10030085c083eb37673a92</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f8f2e9920b10030085c083eb37673abd</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">e027c879c3455790540bbefdd401315d</flow>
+        <generation_source/>
+        <order>1</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:46</sys_created_on>
+        <sys_id>bc27c879c3455790540bbefdd4013197</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:46</sys_updated_on>
+        <ui_id>c0591efc-1e36-4c50-a7e1-60d1955732d1</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1YXXPaOBT9K4yeCSvb2Ji8Zctkp51tO5OkfQkZjyxdg1phU3+0oQz/vdeWjF1ICWxgJpnNC4PuvZLPPToHWdwuiRTknEDfc1z8GEQOtWyL+uD5Ph9Sxn3Pc/sO6ZKYzQAr2XyeJt+ZClJgWRJjAgdFmcGvQmZzxRafmwifSiVSiMn57V2XzFmKq+SQkvPlRmpfGIqFoLD0wuDoXNU4/ggwX8zLRJanMp6Y8b9mmes6mKSihGV3CdznEAtAPBFTGXTJjMWC5Um6WEdwafExVk1gKuNcNzwFNdffZuw+kz/xyZZHyykRYLPc8LIeBoYzHY5GLGeIqeB5ka4pTCSHTNMkIGKFyt+0Y7rg4zyX2G41JWehqmcnqpjFHzQ3ZL1Aa4uKDEHAvOy5bMJ0FF1Pkx9XNcpLGVf0mKRKOFPrEcuRxLDISzxLUsibDb51ZItxUDDDJwYz3DGMBOW2yeopCHrWmygc9CKV/EB0mZzEPcbLDnu4F6x3ifFRFf7MUlm2+x6Xwcnl4z7F8lsBb0tFeXboDakvzkREw7O+77hnjAM9A89ywRUedy2HrLokW2RvFMuyhijcoeBbUbapaTMEBZrjcgpP5Ty/QFDfwXCx6ho/USuyYTi0aWhR6lDqu5z6DoTOwBs4TPgPyDWSoETLTnVi21atzGH22gPVlr0uDaw/wTXmqoZBVfS7war5nQ86cUKT+ZS+JJfhw59istN453AfaAoeMQPfKTtoHS5fkiKNH/DCEY6WPUDU2n+nUWxKfxPcf1G+86r8/5PyB/4u0XHaiCsFjhJpSX65xK4nE0h7vEiRpHy1OoIL9gBUu+CqRrSJ0OheJLyodkKKDeGPTKbzdtQon+5WvlbFYcJ37FfZP0vZc3eXyqJhIypRIEksh7bwx0RjH5PzMYmTGMakOyZlVVCqrApjBSJcJ6rYcqXHRcrMdKs1bOYKtsiqyoxPQRRKR3+LBJUJTPwYvtuDkdp3owI6I03JNkn1VabGqVmRW2fPtSmoVvrrRrbPIPcEZ1D/JZ1AT73hnO7iEqxf7dFp+INxgptJf6cSoSW79as+T2Ihyw6ylk31BQGyi3jxz+1ymeXoMt4Dx3edyB5yh1vuYEjdPg1DiIToU8uxbHu1utt201OWOsyGezS/Pv7QPdljZBg7Nn85mEltKzZ/VJiksWH/+AfiC3sTfJ4+PL7lQr7zpYs3KtNsNia7D2zHcm3fClDVaRJQ/K3nXyEPwiT5um2k92VR56Yq6fyNJfqPlsM8sgfa2iM3Bu4GeuOKavjQxaiatnExsg48lLQ9HnHDqxeejRfufgG/8vyWahYAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=bc27c879c3455790540bbefdd4013197"/>
+    <sys_hub_sub_flow_instance_v2 action="delete_multiple" query="flow=e027c879c3455790540bbefdd401315d"/>
+    <sys_hub_flow_logic_instance_v2 action="delete_multiple" query="flow=e027c879c3455790540bbefdd401315d^sys_idNOT IN6027c879c3455790540bbefdd4013196,6c27c879c3455790540bbefdd4013193"/>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">dc27c879c3455790540bbefdd4013113</block>
+        <comment/>
+        <connected_to>403cfe80-b8ac-4c60-a82e-7a46625f07ae</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">e027c879c3455790540bbefdd401315d</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else">1f781bf3c32232002841b63b12d3aee6</logic_definition>
+        <order>5</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:46</sys_created_on>
+        <sys_id>6027c879c3455790540bbefdd4013196</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:46</sys_updated_on>
+        <ui_id>a8b4051d-0507-4199-9c07-4b50f0ea7c2d</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/6tWyi8tKSgtKQ7JdywuzkzPU7KKjtVRyswDiUHYZYlFmYlJOalQbkpqcmZxZn5eCEjME0ldSmVeYm5mMrJQeX5RdlpOfjlCrBYAD1ouqHEAAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">e58eb729c3055790540bbefdd40131ad</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Metro Ticket Approval &amp; Generation">e027c879c3455790540bbefdd401315d</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>2</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:46</sys_created_on>
+        <sys_id>6c27c879c3455790540bbefdd4013193</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:46</sys_updated_on>
+        <ui_id>403cfe80-b8ac-4c60-a82e-7a46625f07ae</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1Vy27bMBD8lYBnWdDDcmrfDAcBArQN0AS5tIGwIqmYKCWqfMRRDf97l3rYTuOiMJpjb+KQu5wZDsUtUc42zpp7tTRGPNVk8fUxIKL2GH5vSQ0VJwtCVc2EFaomAXkG6Ty23dIom8e8pJOYp7PJlGbRBC55PJlFLJ5n2WWasDiEptEKa3JjwfLd7puLopT1KGfYjwnTSGgf3rktXQvJNB8kNaBRieWaLLa/TQmGu84hK7M4ymiazNIkipIP07iYpUWcsBT4dIYNJRRc4tLVkRcn7LFt4yFjtaifhvHHofRuBJVmnkoSBYS/WF4zpLwoQRoekApqBlbpliysdghoDuy2lu1+xVrUFrthnzWXTf9VwYsRP7nvGUW+puSokPJ+dj/MB7d7uLwCC0jKUev0sJSulaDc9N4wXoKTdnWM9Qtum05vV2KhkGO1kq6qP/e2kH2D8XARcQZJ8MZr9ioGSeXdWm2+jCyvRd35M0xKRUHuR2DRxcJZz2dLuOQVNsorPHr0NvfnL7pi5FKFTxIHYSnVBjf1CQ+BeuIhWgzhNeJXHfwAWngVn7ANFmMqTG6oFs2orduc7AJiWrOSYMxBI5qb/3CeYa940Jb39viSrtESN37mg4xd8PZu5R1wuGA35cXyj9fk9eR5YS8jKOM5jU+HHdJTYb/oM/w28iPrc3If/yX3A3Jm8LPsf+7/OfeeZgFG0Lx7BbCd/wm9Y/AffcD7TfdmU2GQ273Hbsa3x0+0mC1Bj6GN0t+9qgO2+wXj4jnZxQYAAA==</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=e027c879c3455790540bbefdd401315d^sys_idNOT IN3827c879c3455790540bbefdd40131a1,3c27c879c3455790540bbefdd40131a0,7027c879c3455790540bbefdd40131a2,7427c879c3455790540bbefdd40131a1,b027c879c3455790540bbefdd40131a1,bc27c879c3455790540bbefdd40131a1,f827c879c3455790540bbefdd40131a1,fc27c879c3455790540bbefdd40131a0"/>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>e027c879c3455790540bbefdd401315d</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.source_station}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:47</sys_created_on>
+        <sys_id>3827c879c3455790540bbefdd40131a1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:47</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>5942b86a-d889-4138-a2ee-3e81f85c5349</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>e027c879c3455790540bbefdd401315d</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.qr_code_url}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:47</sys_created_on>
+        <sys_id>3c27c879c3455790540bbefdd40131a0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:47</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>72987e1c-3c4b-467f-9a7a-7c2be865914c</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>e027c879c3455790540bbefdd401315d</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.travel_date}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:47</sys_created_on>
+        <sys_id>7027c879c3455790540bbefdd40131a2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:47</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>32b52d7a-92aa-4cfd-96c4-2b100d9be4b8</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>e027c879c3455790540bbefdd401315d</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.ticket_number}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:47</sys_created_on>
+        <sys_id>7427c879c3455790540bbefdd40131a1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:47</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>0b01aeb9-58fe-4dbc-b2dd-f1de73066a25</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>e027c879c3455790540bbefdd401315d</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.total_fare}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:47</sys_created_on>
+        <sys_id>b027c879c3455790540bbefdd40131a1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:47</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>5a35759e-4274-4e6e-ba20-a7eecb699c62</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>e027c879c3455790540bbefdd401315d</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.source_station.station_name}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:47</sys_created_on>
+        <sys_id>bc27c879c3455790540bbefdd40131a1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:47</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>ddd2932e-d699-44dc-ba37-05bba884d244</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>e027c879c3455790540bbefdd401315d</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.qr_code_url}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:47</sys_created_on>
+        <sys_id>f827c879c3455790540bbefdd40131a1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:47</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>9937a729-dc9a-4ff7-ab8c-38775042f08c</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_pill_compound action="INSERT_OR_UPDATE">
+        <attached_to>e027c879c3455790540bbefdd401315d</attached_to>
+        <extra_info/>
+        <order>0</order>
+        <prescription>{{2547f2e3-37f7-4c34-bb71-667798e34eb1.record.destination_station.station_name}}</prescription>
+        <source_ui_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:47</sys_created_on>
+        <sys_id>fc27c879c3455790540bbefdd40131a0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:47</sys_updated_on>
+        <transform_compositions>[]</transform_compositions>
+        <transform_definition_id/>
+        <ui_id>0ed31d27-328b-4695-b89a-009ac5cad9d4</ui_id>
+    </sys_hub_pill_compound>
+    <sys_hub_flow_variable action="delete_multiple" query="model=e027c879c3455790540bbefdd401315d"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_variable_e027c879c3455790540bbefdd401315d"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>current</element>
+        <help/>
+        <hint/>
+        <label>Record</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_e027c879c3455790540bbefdd401315d</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:46</sys_created_on>
+        <sys_id>6c27c879c3455790540bbefdd4013170</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:46</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>table_name</element>
+        <help/>
+        <hint/>
+        <label>Table Name</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_e027c879c3455790540bbefdd401315d</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:46</sys_created_on>
+        <sys_id>ec27c879c3455790540bbefdd4013187</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:46</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_e027c879c3455790540bbefdd401315d"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_e027c879c3455790540bbefdd401315d"/>
+    <sys_hub_flow action="UPDATE">
+        <sys_id>b6ec3f61c3055790540bbefdd40131f7</sys_id>
+        <latest_snapshot>e027c879c3455790540bbefdd401315d</latest_snapshot>
+        <compiler_build>glide-brazil-08-25-2026__patch2-10-22-2026_11-03-2026_2245.zip</compiler_build>
+        <version_record/>
+    </sys_hub_flow>
+    <sys_flow_trigger_plan action="delete_multiple" query="plan_id=b6ec3f61c3055790540bbefdd40131f7^sys_idNOT IN8927c879c3455790540bbefdd40131e3"/>
+    <sys_flow_trigger_plan action="INSERT_OR_UPDATE">
+        <binding_strategy>com.snc.process_flow.engine.binding.OncePerRecord</binding_strategy>
+        <plan>{"@class":"com.snc.process_flow.engine.serialization.plan_data.ChunkingPlanData","chunk_data":{"table":"sys_flow_trigger_plan","id":"8927c879c3455790540bbefdd40131e3","name":"plan","plan_signature":null},"plan_data":"CHUNKING_PLAN"}</plan>
+        <plan_id>b6ec3f61c3055790540bbefdd40131f7</plan_id>
+        <snapshot>330ea85fc30513d0540bbefdd401312e</snapshot>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 13:26:48</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>8927c879c3455790540bbefdd40131e3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_overrides/>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 13:26:48</sys_updated_on>
+        <trigger display_value="">cd27c879c3455790540bbefdd40131e0</trigger>
+    </sys_flow_trigger_plan>
+    <sys_flow_subflow_plan action="delete_multiple" query="plan_id=b6ec3f61c3055790540bbefdd40131f7"/>
+</record_update>

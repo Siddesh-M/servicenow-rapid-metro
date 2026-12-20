@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="445c7ef41f7c471fb84ec831ae9a391c" label="Metro Station" name="x_2315281_metro_0_metro_station" type="collection">
+        <element hint="e.g., STN-01" label="Station Code" name="station_code" type="string"/>
+        <element display="true" label="Station Name" mandatory="true" name="station_name" type="string"/>
+        <element hint="Used for distance calculation (1, 2, 3...)" label="Station Sequence" name="station_sequence" type="integer"/>
+        <element label="Metro Line" name="metro_line" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Red" sequence="2" value="red"/>
+                <element inactive_on_update="false" label="Green" sequence="3" value="green"/>
+                <element inactive_on_update="false" label="Blue" sequence="1" value="blue"/>
+            </choice>
+        </element>
+    </element>
+</database>

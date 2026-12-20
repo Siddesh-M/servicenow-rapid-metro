@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_ui_section caption="Ticket Booking Details" section_id="e2ec7c1b29304bbc9cde3b7d6056a6d7" sys_domain="global" table="x_2315281_metro_0_ticket_book" version="3" view="">
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>.begin_split</element>
+            <position>0</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>8e7a0da60ee240128f4c8c490da1c4d8</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type>.begin_split</type>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>ticket_number</element>
+            <position>1</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>0b2d67a38dc2447986a0f52f152fc524</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>source_station</element>
+            <position>2</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>916be23822da46678b928f4f0d4795a5</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>travel_date</element>
+            <position>3</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>5728ad421e78420cae25413e55da7660</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>passengers</element>
+            <position>4</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>77a9da2f641f4a008e8cfba9a48e1ea4</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>total_fare</element>
+            <position>5</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>ca69bd7dea824c9883c7b895ce4ce354</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>status</element>
+            <position>6</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>a377f1fc68ff4ffa94e073b6c8b2f4c9</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>.split</element>
+            <position>7</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>2db3a8b9a2954b098554f60ec8183a9c</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type>.split</type>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>requester</element>
+            <position>8</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>bbf0bc79233f4b98a677a889ab2e1abf</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>destination_station</element>
+            <position>9</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>e596150f4cb6451e9385b8bf2c7a958a</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>ticket_type</element>
+            <position>10</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>cd7b2a586d8e462ea6b39df4c3ddb524</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>distance_km</element>
+            <position>11</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>3b3661f1116d45bda17b8bd804370b2f</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>payment_mode</element>
+            <position>12</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>546c67a540eb4d4fa7789f1fbaee68c1</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>qr_code_url</element>
+            <position>13</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>33f47c60644b4e35b66a6b8bf604d6ae</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>.end_split</element>
+            <position>14</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>b4784a82962e470ea7438c832ea9c853</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type>.end_split</type>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>approval</element>
+            <position>15</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-09 13:01:42</sys_created_on>
+            <sys_id>d9618cbdc3055790540bbefdd4013115</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-09 13:01:42</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>refund_amount</element>
+            <position>16</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-09 13:34:01</sys_created_on>
+            <sys_id>bec88c3dc3455790540bbefdd4013166</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-09 13:34:01</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>payment_status</element>
+            <position>17</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-15 05:39:31</sys_created_on>
+            <sys_id>eeb555afc34593d0540bbefdd40131f4</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-15 05:39:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>payment_order_id</element>
+            <position>18</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-15 05:40:58</sys_created_on>
+            <sys_id>770611efc34593d0540bbefdd401318b</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-15 05:40:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>payment_id</element>
+            <position>19</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-15 05:42:28</sys_created_on>
+            <sys_id>7566d1efc34593d0540bbefdd40131e2</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-15 05:42:28</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_section action="INSERT_OR_UPDATE">
+            <caption>Ticket Booking Details</caption>
+            <header>false</header>
+            <name>x_2315281_metro_0_ticket_book</name>
+            <roles/>
+            <sys_class_name>sys_ui_section</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>x_2315281_metro_0_ticket_book</sys_name>
+            <sys_overrides/>
+            <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+            <sys_update_name>sys_ui_section_e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <title>false</title>
+            <view display_value="Default view" name="NULL">Default view</view>
+            <view_name/>
+        </sys_ui_section>
+    </sys_ui_section>
+</record_update>

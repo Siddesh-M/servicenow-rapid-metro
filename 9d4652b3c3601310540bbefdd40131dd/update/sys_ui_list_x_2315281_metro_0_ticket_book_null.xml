@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_ui_list parent="" relationship="" sys_domain="global" table="x_2315281_metro_0_ticket_book" version="2" view="">
+        <sys_ui_list_element action="INSERT_OR_UPDATE">
+            <average_value>false</average_value>
+            <element>destination_station</element>
+            <list_id display_value="x_2315281_metro_0_ticket_book" element="NULL" name="x_2315281_metro_0_ticket_book" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">879ea4d8c3bc9310540bbefdd401312a</list_id>
+            <max_value>false</max_value>
+            <min_value>false</min_value>
+            <position>0</position>
+            <sum>false</sum>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-22 14:12:40</sys_created_on>
+            <sys_id>4b9ea8d8c3bc9310540bbefdd401317e</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-22 14:12:40</sys_updated_on>
+        </sys_ui_list_element>
+        <sys_ui_list_element action="INSERT_OR_UPDATE">
+            <average_value>false</average_value>
+            <element>distance_km</element>
+            <list_id display_value="x_2315281_metro_0_ticket_book" element="NULL" name="x_2315281_metro_0_ticket_book" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">879ea4d8c3bc9310540bbefdd401312a</list_id>
+            <max_value>false</max_value>
+            <min_value>false</min_value>
+            <position>1</position>
+            <sum>false</sum>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-22 14:12:40</sys_created_on>
+            <sys_id>cf9ea8d8c3bc9310540bbefdd401317e</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-22 14:12:40</sys_updated_on>
+        </sys_ui_list_element>
+        <sys_ui_list_element action="INSERT_OR_UPDATE">
+            <average_value>false</average_value>
+            <element>passengers</element>
+            <list_id display_value="x_2315281_metro_0_ticket_book" element="NULL" name="x_2315281_metro_0_ticket_book" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">879ea4d8c3bc9310540bbefdd401312a</list_id>
+            <max_value>false</max_value>
+            <min_value>false</min_value>
+            <position>2</position>
+            <sum>false</sum>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-22 14:12:40</sys_created_on>
+            <sys_id>479ea8d8c3bc9310540bbefdd401317f</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-22 14:12:40</sys_updated_on>
+        </sys_ui_list_element>
+        <sys_ui_list_element action="INSERT_OR_UPDATE">
+            <average_value>false</average_value>
+            <element>payment_mode</element>
+            <list_id display_value="x_2315281_metro_0_ticket_book" element="NULL" name="x_2315281_metro_0_ticket_book" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">879ea4d8c3bc9310540bbefdd401312a</list_id>
+            <max_value>false</max_value>
+            <min_value>false</min_value>
+            <position>3</position>
+            <sum>false</sum>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-22 14:12:40</sys_created_on>
+            <sys_id>cb9ea8d8c3bc9310540bbefdd401317f</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-22 14:12:40</sys_updated_on>
+        </sys_ui_list_element>
+        <sys_ui_list_element action="INSERT_OR_UPDATE">
+            <average_value>false</average_value>
+            <element>qr_code_url</element>
+            <list_id display_value="x_2315281_metro_0_ticket_book" element="NULL" name="x_2315281_metro_0_ticket_book" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">879ea4d8c3bc9310540bbefdd401312a</list_id>
+            <max_value>false</max_value>
+            <min_value>false</min_value>
+            <position>4</position>
+            <sum>false</sum>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-22 14:12:40</sys_created_on>
+            <sys_id>439ea8d8c3bc9310540bbefdd4013180</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-22 14:12:40</sys_updated_on>
+        </sys_ui_list_element>
+        <sys_ui_list_element action="INSERT_OR_UPDATE">
+            <average_value>false</average_value>
+            <element>requester</element>
+            <list_id display_value="x_2315281_metro_0_ticket_book" element="NULL" name="x_2315281_metro_0_ticket_book" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">879ea4d8c3bc9310540bbefdd401312a</list_id>
+            <max_value>false</max_value>
+            <min_value>false</min_value>
+            <position>5</position>
+            <sum>false</sum>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-22 14:12:40</sys_created_on>
+            <sys_id>c79ea8d8c3bc9310540bbefdd4013180</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-22 14:12:40</sys_updated_on>
+        </sys_ui_list_element>
+        <sys_ui_list_element action="INSERT_OR_UPDATE">
+            <average_value>false</average_value>
+            <element>source_station</element>
+            <list_id display_value="x_2315281_metro_0_ticket_book" element="NULL" name="x_2315281_metro_0_ticket_book" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">879ea4d8c3bc9310540bbefdd401312a</list_id>
+            <max_value>false</max_value>
+            <min_value>false</min_value>
+            <position>6</position>
+            <sum>false</sum>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-22 14:12:40</sys_created_on>
+            <sys_id>4f9ea8d8c3bc9310540bbefdd4013180</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-22 14:12:40</sys_updated_on>
+        </sys_ui_list_element>
+        <sys_ui_list_element action="INSERT_OR_UPDATE">
+            <average_value>false</average_value>
+            <element>status</element>
+            <list_id display_value="x_2315281_metro_0_ticket_book" element="NULL" name="x_2315281_metro_0_ticket_book" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">879ea4d8c3bc9310540bbefdd401312a</list_id>
+            <max_value>false</max_value>
+            <min_value>false</min_value>
+            <position>7</position>
+            <sum>false</sum>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-22 14:12:40</sys_created_on>
+            <sys_id>c39ea8d8c3bc9310540bbefdd4013181</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-22 14:12:40</sys_updated_on>
+        </sys_ui_list_element>
+        <sys_ui_list_element action="INSERT_OR_UPDATE">
+            <average_value>false</average_value>
+            <element>ticket_number</element>
+            <list_id display_value="x_2315281_metro_0_ticket_book" element="NULL" name="x_2315281_metro_0_ticket_book" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">879ea4d8c3bc9310540bbefdd401312a</list_id>
+            <max_value>false</max_value>
+            <min_value>false</min_value>
+            <position>8</position>
+            <sum>false</sum>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-22 14:12:40</sys_created_on>
+            <sys_id>4b9ea8d8c3bc9310540bbefdd4013181</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-22 14:12:40</sys_updated_on>
+        </sys_ui_list_element>
+        <sys_ui_list_element action="INSERT_OR_UPDATE">
+            <average_value>false</average_value>
+            <element>ticket_type</element>
+            <list_id display_value="x_2315281_metro_0_ticket_book" element="NULL" name="x_2315281_metro_0_ticket_book" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">879ea4d8c3bc9310540bbefdd401312a</list_id>
+            <max_value>false</max_value>
+            <min_value>false</min_value>
+            <position>9</position>
+            <sum>false</sum>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-22 14:12:40</sys_created_on>
+            <sys_id>cf9ea8d8c3bc9310540bbefdd4013181</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-22 14:12:40</sys_updated_on>
+        </sys_ui_list_element>
+        <sys_ui_list action="INSERT_OR_UPDATE">
+            <average_value>false</average_value>
+            <element/>
+            <max_value>false</max_value>
+            <min_value>false</min_value>
+            <name>x_2315281_metro_0_ticket_book</name>
+            <parent/>
+            <position/>
+            <relationship/>
+            <sum>false</sum>
+            <sys_class_name>sys_ui_list</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-22 14:12:40</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>879ea4d8c3bc9310540bbefdd401312a</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>x_2315281_metro_0_ticket_book</sys_name>
+            <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+            <sys_update_name>sys_ui_list_x_2315281_metro_0_ticket_book_null</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-22 14:12:40</sys_updated_on>
+            <sys_user/>
+            <view display_value="Default view" name="NULL">Default view</view>
+            <view_name/>
+        </sys_ui_list>
+    </sys_ui_list>
+</record_update>

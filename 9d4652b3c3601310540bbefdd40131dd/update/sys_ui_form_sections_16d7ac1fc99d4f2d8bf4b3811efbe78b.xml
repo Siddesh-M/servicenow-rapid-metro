@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_ui_form_sections form_id="16d7ac1fc99d4f2d8bf4b3811efbe78b" sys_domain="global" table="x_2315281_metro_0_metro_station" version="3">
+        <sys_ui_form_section action="INSERT_OR_UPDATE">
+            <position>0</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>c68288be7d8740a698c00ea0bd571f2b</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_overrides/>
+            <sys_ui_form display_value="x_2315281_metro_0_metro_station" name="x_2315281_metro_0_metro_station" sys_domain="global" view="Default view">16d7ac1fc99d4f2d8bf4b3811efbe78b</sys_ui_form>
+            <sys_ui_section caption="Metro Station Details" display_value="Metro Station Details" name="x_2315281_metro_0_metro_station" sys_domain="global" view="Default view">6121fc2016ac4fa293e0aebcb97ee81b</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+        </sys_ui_form_section>
+        <sys_ui_form action="INSERT_OR_UPDATE">
+            <name>x_2315281_metro_0_metro_station</name>
+            <roles/>
+            <sys_class_name>sys_ui_form</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>16d7ac1fc99d4f2d8bf4b3811efbe78b</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>x_2315281_metro_0_metro_station</sys_name>
+            <sys_overrides/>
+            <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+            <sys_update_name>sys_ui_form_sections_16d7ac1fc99d4f2d8bf4b3811efbe78b</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <view display_value="Default view" name="NULL">Default view</view>
+            <view_name/>
+        </sys_ui_form>
+    </sys_ui_form_sections>
+</record_update>

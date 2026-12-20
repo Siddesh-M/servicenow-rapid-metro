@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_portal">
+    <sp_portal action="DELETE">
+        <alternate_portal/>
+        <communication_channels/>
+        <css_variables/>
+        <dark_theme/>
+        <default>false</default>
+        <embeddable_macroponents/>
+        <enable_ais>false</enable_ais>
+        <enable_certificate_based_authentication>false</enable_certificate_based_authentication>
+        <enable_embeddables>false</enable_embeddables>
+        <enable_favorites>false</enable_favorites>
+        <hide_portal_name>false</hide_portal_name>
+        <homepage display_value="login_page">ffbaf424c3301310540bbefdd401312f</homepage>
+        <icon/>
+        <inactive>false</inactive>
+        <kb_knowledge_base/>
+        <kb_knowledge_page/>
+        <login_page display_value="login_page">ffbaf424c3301310540bbefdd401312f</login_page>
+        <logo/>
+        <logo_alt_text>Rapid Metro Smart Portal</logo_alt_text>
+        <notfound_page/>
+        <quick_start_config/>
+        <rtl_enabled>false</rtl_enabled>
+        <sc_catalog/>
+        <sc_catalog_page/>
+        <sc_category_page/>
+        <search_application/>
+        <search_results_configuration/>
+        <sp_chat_queue/>
+        <sp_rectangle_menu/>
+        <sys_class_name>sp_portal</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-22 12:54:29</sys_created_on>
+        <sys_id>825c14d8c33c9310540bbefdd4013160</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>Rapid Metro Smart Portal</sys_name>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name>sp_portal_825c14d8c33c9310540bbefdd4013160</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:44:47</sys_updated_on>
+        <theme/>
+        <title>Rapid Metro Smart Portal</title>
+        <ts_index_group/>
+        <url_suffix>rm</url_suffix>
+    </sp_portal>
+    <sys_translated_text action="DELETE" query="documentkey=825c14d8c33c9310540bbefdd4013160"/>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</application>
+        <file_path/>
+        <instance_id>8401ee3dfbac97980c92f633beefdcd4</instance_id>
+        <instance_name>dev482978</instance_name>
+        <merge_base/>
+        <name>sp_portal_825c14d8c33c9310540bbefdd4013160</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_portal"><sp_portal action="INSERT_OR_UPDATE"><alternate_portal/><communication_channels/><css_variables/><dark_theme/><default>false</default><embeddable_macroponents/><enable_ais>false</enable_ais><enable_certificate_based_authentication>false</enable_certificate_based_authentication><enable_embeddables>false</enable_embeddables><enable_favorites>false</enable_favorites><hide_portal_name>false</hide_portal_name><homepage display_value="login_page">ffbaf424c3301310540bbefdd401312f</homepage><icon/><inactive>false</inactive><kb_knowledge_base/><kb_knowledge_page/><login_page display_value="login_page">ffbaf424c3301310540bbefdd401312f</login_page><logo/><logo_alt_text>Rapid Metro Smart Portal</logo_alt_text><notfound_page/><quick_start_config/><rtl_enabled>false</rtl_enabled><sc_catalog/><sc_catalog_page/><sc_category_page/><search_application/><search_results_configuration/><sp_chat_queue/><sp_rectangle_menu/><sys_class_name>sp_portal</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-11-22 12:54:29</sys_created_on><sys_id>825c14d8c33c9310540bbefdd4013160</sys_id><sys_mod_count>2</sys_mod_count><sys_name>Rapid Metro Smart Portal</sys_name><sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package><sys_policy/><sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope><sys_update_name>sp_portal_825c14d8c33c9310540bbefdd4013160</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-09 11:44:47</sys_updated_on><theme/><title>Rapid Metro Smart Portal</title><ts_index_group/><url_suffix>rm</url_suffix></sp_portal><sys_translated_text action="delete_multiple" query="documentkey=825c14d8c33c9310540bbefdd4013160"/></record_update>]]></payload>
+        <payload_hash>-994527740</payload_hash>
+        <record_name>Rapid Metro Smart Portal</record_name>
+        <reverted_from/>
+        <source>113812b7c3601310540bbefdd4013120</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 11:44:47</sys_created_on>
+        <sys_id>a2cfe7adc3815790540bbefdd4013108</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a25a9ed1580000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:44:47</sys_updated_on>
+        <type>Service Portal</type>
+        <update_guid>62cfe7ad528157906128dceabb61fa07</update_guid>
+        <update_guid_history>62cfe7ad528157906128dceabb61fa07:-994527740,038f23ad4281579009874a2058776c67:701220609,12bcdcd8bc3c93109d3359d7e250007e:1291503028</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="Rapid Metro Smart Portal">e431bf21c3c15790540bbefdd40131f3</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 11:50:55</sys_created_on>
+        <sys_db_object display_value="" name="sp_portal">sp_portal</sys_db_object>
+        <sys_id>6eeb94dcf551495c91058141de916be4</sys_id>
+        <sys_metadata>825c14d8c33c9310540bbefdd4013160</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Rapid Metro Smart Portal</sys_name>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_scope_delete display_value="">83a67504d5004722a3fd13a5b828c129</sys_scope_delete>
+        <sys_update_name>sp_portal_825c14d8c33c9310540bbefdd4013160</sys_update_name>
+        <sys_update_version display_value="sp_portal_825c14d8c33c9310540bbefdd4013160">a2cfe7adc3815790540bbefdd4013108</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:50:55</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

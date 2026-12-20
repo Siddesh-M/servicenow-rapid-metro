@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_email">
+    <sys_script_email action="INSERT_OR_UPDATE">
+        <name>rapid_metro_pass</name>
+        <new_lines_to_html>false</new_lines_to_html>
+        <script><![CDATA[(function runMailScript(/* GlideRecord */ current, /* TemplatePrinter */ template,
+                       /* Optional EmailOutbound */ email, /* Optional GlideRecord */ email_action,
+                       /* Optional GlideRecord */ event) {
+
+  var ticketNo = current.getValue('ticket_number') || 'METRO-PASS';
+  var requesterName = current.requester ? current.requester.getDisplayValue() : 'Commuter';
+  var srcStation = current.source_station ? current.source_station.getDisplayValue() : 'Central Station';
+  var dstStation = current.destination_station ? current.destination_station.getDisplayValue() : 'North Terminal';
+  var travelDate = current.getValue('travel_date') || '';
+  var ticketType = current.getValue('ticket_type') || 'Single Journey';
+  var passengers = current.getValue('passengers') || '1';
+  var totalFare = current.getValue('total_fare') || '30';
+
+  // Construct Universal Verification URL for Google Scanner / Phone Cameras
+  var instanceUrl = gs.getProperty('glide.servlet.uri', 'https://dev482978.service-now.com/');
+  if (instanceUrl.slice(-1) !== '/') instanceUrl += '/';
+
+  var verifyUrl = instanceUrl + 'metro?id=metro_verify' +
+    '&ticket=' + encodeURIComponent(ticketNo) +
+    '&src=' + encodeURIComponent(srcStation) +
+    '&dst=' + encodeURIComponent(dstStation) +
+    '&date=' + encodeURIComponent(travelDate) +
+    '&fare=' + encodeURIComponent(totalFare) +
+    '&pax=' + encodeURIComponent(passengers) +
+    '&type=' + encodeURIComponent(ticketType) +
+    '&user=' + encodeURIComponent(requesterName);
+
+  // Construct guaranteed, globally accessible QR Code URL via QuickChart (High reliability, never blocked)
+  var qrUrl = 'https://quickchart.io/qr?size=190&text=' + encodeURIComponent(verifyUrl);
+  // Backup Google Charts QR URL
+  var backupQrUrl = 'https://chart.googleapis.com/chart?chs=190x190&cht=qr&chl=' + encodeURIComponent(verifyUrl);
+
+  var html = '' +
+    '<div style="font-family: Arial, sans-serif; max-width: 550px; margin: auto; border: 1.5px solid #dcfce7; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">' +
+      
+      '<!-- Header -->' +
+      '<div style="background: #0b663b; color: white; padding: 22px 20px; text-align: center;">' +
+        '<h2 style="margin: 0; font-size: 22px; font-weight: bold; letter-spacing: 0.5px;">Rapid Metro Digital Pass</h2>' +
+        '<p style="margin: 6px 0 0 0; opacity: 0.92; font-size: 13.5px;">Ticket #' + ticketNo + '</p>' +
+      '</div>' +
+
+      '<!-- Body -->' +
+      '<div style="padding: 24px; background: #ffffff;">' +
+        '<p style="margin: 0 0 10px 0; font-size: 15px; color: #1e293b;">Dear <strong>' + requesterName + '</strong>,</p>' +
+        '<p style="margin: 0 0 16px 0; font-size: 13.5px; color: #475569; line-height: 1.5;">Your metro ticket has been confirmed. Please find your travel details below:</p>' +
+
+        '<!-- Route Banner -->' +
+        '<div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px 16px; margin: 14px 0; text-align: center;">' +
+          '<span style="font-size: 15px; font-weight: bold; color: #0b663b;">' + srcStation + '</span>' +
+          '<span style="color: #10b981; font-weight: bold; margin: 0 10px;">➔</span>' +
+          '<span style="font-size: 15px; font-weight: bold; color: #0b663b;">' + dstStation + '</span>' +
+        '</div>' +
+
+        '<!-- Details Table -->' +
+        '<table style="width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 13.5px;">' +
+          '<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 7px 0; color: #64748b;">Origin Station:</td><td style="padding: 7px 0; text-align: right; color: #1e293b;"><strong>' + srcStation + '</strong></td></tr>' +
+          '<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 7px 0; color: #64748b;">Destination Station:</td><td style="padding: 7px 0; text-align: right; color: #1e293b;"><strong>' + dstStation + '</strong></td></tr>' +
+          '<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 7px 0; color: #64748b;">Travel Date:</td><td style="padding: 7px 0; text-align: right; color: #1e293b;"><strong>' + travelDate + '</strong></td></tr>' +
+          '<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 7px 0; color: #64748b;">Ticket Type:</td><td style="padding: 7px 0; text-align: right; color: #1e293b; text-transform: capitalize;"><strong>' + ticketType + '</strong></td></tr>' +
+          '<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 7px 0; color: #64748b;">Passengers:</td><td style="padding: 7px 0; text-align: right; color: #1e293b;"><strong>' + passengers + ' Pax</strong></td></tr>' +
+          '<tr><td style="padding: 9px 0; color: #64748b; font-size: 14px;">Fare Paid:</td><td style="padding: 9px 0; text-align: right; color: #16a34a; font-size: 17px;"><strong>₹' + totalFare + '</strong></td></tr>' +
+        '</table>' +
+
+        '<!-- Guaranteed QR Code Section -->' +
+        '<div style="text-align: center; margin: 20px 0; padding: 18px; background: #f0fdf4; border-radius: 14px; border: 1.5px dashed #86efac;">' +
+          '<p style="margin: 0 0 12px 0; font-weight: bold; color: #0b663b; font-size: 14px;">Scan at Metro Turnstile Gate:</p>' +
+          '<div style="display: inline-block; padding: 10px; background: #ffffff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);">' +
+            '<img src="' + qrUrl + '" ' +
+                 'width="170" height="170" ' +
+                 'alt="Metro QR Pass" ' +
+                 'style="display: block; border: 0; outline: none; margin: 0 auto;" ' +
+                 'onerror="this.onerror=null; this.src=\'' + backupQrUrl + '\';" />' +
+          '</div>' +
+          '<div style="margin-top: 12px;">' +
+            '<a href="' + verifyUrl + '" target="_blank" style="display: inline-block; background: #059669; color: #ffffff; padding: 7px 18px; border-radius: 20px; text-decoration: none; font-size: 12px; font-weight: bold; box-shadow: 0 2px 8px rgba(5,150,105,0.3);">View Live Verified Pass &rarr;</a>' +
+          '</div>' +
+          '<p style="margin: 8px 0 0 0; font-size: 11px; color: #64748b;">Scannable by Google Scanner, Google Lens, or Turnstile Gate on any mobile device.</p>' +
+        '</div>' +
+
+      '</div>' +
+
+      '<!-- Footer -->' +
+      '<div style="background: #f8fafc; padding: 12px; text-align: center; font-size: 11px; color: #94a3b8; border-top: 1px solid #e2e8f0;">' +
+        'Thank you for choosing Rapid Metro Transit. Have a safe journey!' +
+      '</div>' +
+
+    '</div>';
+
+  template.print(html);
+
+})(current, template, email, email_action, event);
+]]></script>
+        <sys_class_name>sys_script_email</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-23 10:17:19</sys_created_on>
+        <sys_id>ae228924c3701310540bbefdd401318d</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>rapid_metro_pass</sys_name>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name>sys_script_email_ae228924c3701310540bbefdd401318d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:08:31</sys_updated_on>
+    </sys_script_email>
+</record_update>

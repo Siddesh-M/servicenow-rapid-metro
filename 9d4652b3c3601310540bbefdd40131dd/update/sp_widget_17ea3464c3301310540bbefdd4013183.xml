@@ -1,0 +1,1291 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope, $rootScope, $interval, $window, $timeout, $location) {
+  var c = this;
+
+  // Retrieve saved username if Remember Me was previously enabled
+  var savedUser = '';
+  try {
+    savedUser = $window.localStorage.getItem('rm_saved_commuter') || '';
+  } catch(e) {}
+
+  c.username = savedUser;
+  c.password = '';
+  c.rememberMe = !!savedUser;
+  c.showPassword = false;
+  c.isSubmitting = false;
+  c.message = null;
+  c.messageType = 'info';
+
+  // 1. Two-Image Carousel Management
+  c.currentSlide = 0;
+  c.totalSlides = 2;
+
+  c.setSlide = function(index) {
+    c.currentSlide = index;
+  };
+
+  c.nextSlide = function() {
+    c.currentSlide = (c.currentSlide + 1) % c.totalSlides;
+  };
+
+  // Auto-rotate carousel slides every 4.5 seconds
+  var carouselTimer = $interval(function() {
+    c.nextSlide();
+  }, 4500);
+
+  $scope.$on('$destroy', function() {
+    if (carouselTimer) {
+      $interval.cancel(carouselTimer);
+    }
+  });
+
+  // 2. Toggle Password Visibility
+  c.toggleShowPassword = function() {
+    c.showPassword = !c.showPassword;
+  };
+
+  // Helper to reliably navigate to the Home Page (even inside Service Portal preview iframes)
+  function navigateToHome(targetUrl) {
+    var dest = targetUrl || c.data.homePageUrl || '/metro?id=home_page';
+
+    $timeout(function() {
+      // 1. Try breaking out of iframe if running inside Portal Designer / Widget Preview
+      try {
+        if ($window.top && $window.top.location && $window.top !== $window) {
+          $window.top.location.href = dest;
+          return;
+        }
+      } catch(e) {}
+
+      // 2. Standard browser navigation
+      try {
+        $window.location.href = dest;
+      } catch(e) {
+        $location.url(dest);
+      }
+    }, 350);
+  }
+
+  // 3. Commuter Log In (Username = Name, Password = User ID)
+  c.login = function() {
+    c.message = null;
+
+    if (!c.username || !c.password) {
+      c.message = 'Please enter your Name as Username and User ID as Password.';
+      c.messageType = 'danger';
+      return;
+    }
+
+    c.isSubmitting = true;
+
+    c.server.get({
+      action: 'login',
+      username: c.username,
+      password: c.password
+    }).then(function(response) {
+      c.isSubmitting = false;
+      if (response.data && response.data.loginResult) {
+        var res = response.data.loginResult;
+        if (res.success) {
+          c.message = 'Welcome, ' + res.userName + '! Redirecting to Home Page...';
+          c.messageType = 'success';
+
+          try {
+            if (c.rememberMe) {
+              $window.localStorage.setItem('rm_saved_commuter', c.username);
+            } else {
+              $window.localStorage.removeItem('rm_saved_commuter');
+            }
+          } catch(e) {}
+
+          // Navigate to Home Page
+          navigateToHome(res.redirectUrl);
+        } else {
+          c.message = res.error || 'Invalid credentials. Enter your Name as username and User ID as password.';
+          c.messageType = 'danger';
+        }
+      }
+    }).catch(function() {
+      c.isSubmitting = false;
+      c.message = 'A server connection error occurred. Please try again.';
+      c.messageType = 'danger';
+    });
+  };
+
+  // 4. Access as Guest (Directly opens Home Page)
+  c.loginAsGuest = function() {
+    c.message = 'Accessing portal as Commuter Guest...';
+    c.messageType = 'info';
+
+    c.server.get({
+      action: 'guest_login'
+    }).then(function(response) {
+      var dest = (response.data && response.data.guestResult && response.data.guestResult.redirectUrl) || c.data.homePageUrl || '/metro?id=home_page';
+      navigateToHome(dest);
+    }).catch(function() {
+      navigateToHome(c.data.homePageUrl || '/metro?id=home_page');
+    });
+  };
+
+  // 5. Forgot Password Dialog
+  c.forgotPassword = function() {
+    alert('Rapid Metro Transit Commuter Support:\n\n' +
+          '• Hint: Your User ID (e.g. "admin", "abel.tuter") is your Password.\n' +
+          '• 24x7 Helpline: 1800-200-METRO (Toll Free)\n' +
+          '• Support Email: support@rapidmetro.gov.in\n' +
+          '• Counter: Station Master Desk, Central Station');
+  };
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.rapid-metro-login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1e293b;
+
+  /* Ambient multi-point mesh gradient background */
+  background: 
+    radial-gradient(circle at 12% 15%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 88% 20%, rgba(6, 182, 212, 0.20) 0%, transparent 45%),
+    radial-gradient(circle at 50% 60%, rgba(34, 197, 94, 0.12) 0%, transparent 55%),
+    radial-gradient(circle at 20% 85%, rgba(13, 148, 136, 0.18) 0%, transparent 50%),
+    linear-gradient(135deg, #eefbf4 0%, #f0fdf4 40%, #e6f7ee 100%);
+
+  /* MAIN TWO-COLUMN SPLIT CONTAINER */
+  .login-card-container {
+    width: 100%;
+    max-width: 1040px;
+    min-height: 580px;
+    background: #ffffff;
+    border-radius: 28px;
+    box-shadow: 0 25px 60px rgba(11, 102, 59, 0.14), 0 2px 8px rgba(0, 0, 0, 0.04);
+    display: flex;
+    overflow: hidden;
+    position: relative;
+    border: 1.5px solid rgba(187, 247, 208, 0.6);
+  }
+
+  /* ============================================== */
+  /* LEFT PANEL: 2-IMAGE CAROUSEL &amp; GRADIENT HERO   */
+  /* ============================================== */
+  .login-left-panel {
+    flex: 1.15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 36px 36px 24px 36px;
+    box-sizing: border-box;
+    min-height: 580px;
+
+    /* CAROUSEL TRACK WITH 2 IMAGES */
+    .carousel-track {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 1;
+
+      .carousel-slide {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s ease;
+        transform: scale(1.04);
+
+        &amp;.active {
+          opacity: 1;
+          visibility: visible;
+          transform: scale(1);
+        }
+
+        .carousel-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center bottom;
+          display: block;
+        }
+      }
+    }
+
+    /* RICH MULTI-COLOR GRADIENT OVERLAY ABOVE IMAGE */
+    .carousel-gradient-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: 
+        linear-gradient(180deg, 
+          rgba(255, 255, 255, 0.98) 0%, 
+          rgba(240, 253, 244, 0.92) 36%, 
+          rgba(240, 253, 244, 0.65) 55%, 
+          rgba(6, 182, 212, 0.15) 75%, 
+          rgba(5, 150, 105, 0.35) 100%),
+        radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.25) 0%, transparent 60%);
+    }
+
+    /* DECORATIVE CURVED GREEN WAVES (BOTTOM LEFT) */
+    .wave-accent-shape {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 3;
+
+      &amp;.wave-1 {
+        width: 220px;
+        height: 220px;
+        bottom: -90px;
+        left: -90px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.75) 0%, rgba(5, 150, 105, 0.9) 100%);
+        box-shadow: 0 10px 30px rgba(5, 150, 105, 0.3);
+      }
+
+      &amp;.wave-2 {
+        width: 160px;
+        height: 160px;
+        bottom: -60px;
+        left: -50px;
+        background: linear-gradient(135deg, rgba(52, 211, 153, 0.8) 0%, rgba(16, 185, 129, 0.85) 100%);
+      }
+    }
+
+    /* FOREGROUND CONTENT */
+    .left-panel-content {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      justify-content: space-between;
+    }
+
+    .brand-header {
+      margin-bottom: 24px;
+
+      .metro-brand-logo {
+        height: 52px;
+        max-width: 220px;
+        object-fit: contain;
+        display: block;
+      }
+
+      .fallback-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        .fallback-logo-icon {
+          width: 44px;
+          height: 44px;
+          border-radius: 12px;
+          background: #dcfce7;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .fallback-logo-copy {
+          h2 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 900;
+            color: #0f2942;
+            letter-spacing: -0.5px;
+            line-height: 1;
+
+            .text-emerald { color: #059669; }
+          }
+
+          small {
+            font-size: 11px;
+            font-weight: 700;
+            color: #059669;
+            letter-spacing: 0.8px;
+            display: block;
+            margin-top: 4px;
+          }
+        }
+      }
+    }
+
+    .hero-copy-block {
+      margin-bottom: auto;
+      padding-top: 4px;
+
+      .hero-main-title {
+        font-size: clamp(26px, 2.7vw, 36px);
+        font-weight: 900;
+        line-height: 1.22;
+        color: #0f2942;
+        margin: 0 0 22px 0;
+        letter-spacing: -0.5px;
+
+        .hero-italic-highlight {
+          color: #10b981;
+          font-style: italic;
+          display: inline-block;
+        }
+      }
+
+      .feature-pills-row {
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(187, 247, 208, 0.8);
+        border-radius: 18px;
+        padding: 12px 14px;
+        box-shadow: 0 4px 14px rgba(11, 102, 59, 0.08);
+        max-width: 420px;
+
+        .feature-pill-card {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          gap: 6px;
+          position: relative;
+
+          &amp;:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 15%;
+            height: 70%;
+            width: 1px;
+            background: #e2e8f0;
+          }
+
+          .pill-icon-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #dcfce7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.2);
+            transition: transform 0.2s;
+          }
+
+          &amp;:hover .pill-icon-circle {
+            transform: scale(1.12);
+          }
+
+          .pill-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #1e293b;
+            line-height: 1.25;
+          }
+        }
+      }
+    }
+
+    .carousel-indicators-bar {
+      margin-top: 180px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 5;
+
+      .carousel-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.65);
+        border: 1.5px solid #059669;
+        cursor: pointer;
+        padding: 0;
+        transition: all 0.3s ease;
+
+        &amp;.active {
+          width: 28px;
+          border-radius: 10px;
+          background: #059669;
+          box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
+        }
+      }
+
+      .carousel-slide-tag {
+        margin-left: 10px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #064e2e;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 3px 10px;
+        border-radius: 12px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      }
+    }
+  }
+
+  /* ============================================== */
+  /* RIGHT PANEL: USER SIGN-IN FORM                 */
+  /* ============================================== */
+  .login-right-panel {
+    flex: 1;
+    position: relative;
+    padding: 44px 46px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #ffffff;
+
+    .top-corner-wave {
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.45) 0%, rgba(5, 150, 105, 0.85) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .login-form-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .login-badge-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 18px;
+
+      .badge-line {
+        height: 1.5px;
+        width: 48px;
+        background: #cbd5e1;
+      }
+
+      .train-badge-circle {
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        border: 2px solid #10b981;
+        background: #f0fdf4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.18);
+        position: relative;
+
+        &amp;::after {
+          content: '';
+          position: absolute;
+          top: -4px;
+          right: 2px;
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #10b981;
+          box-shadow: 0 0 0 2px #ffffff;
+        }
+      }
+    }
+
+    .login-title-group {
+      margin-bottom: 24px;
+
+      .login-heading {
+        font-size: 24px;
+        font-weight: 900;
+        color: #0f172a;
+        margin: 0 0 6px 0;
+        letter-spacing: -0.3px;
+
+        .brand-accent {
+          color: #047857;
+        }
+      }
+
+      .login-subtext {
+        font-size: 13.5px;
+        color: #64748b;
+        margin: 0;
+      }
+    }
+
+    .login-alert {
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      &amp;.alert-danger {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+      }
+
+      &amp;.alert-success {
+        background: #dcfce7;
+        color: #047857;
+        border: 1px solid #bbf7d0;
+      }
+
+      &amp;.alert-info {
+        background: #e0f2fe;
+        color: #0369a1;
+        border: 1px solid #bae6fd;
+      }
+    }
+
+    .login-fields-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .input-field-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+
+      .field-icon-left {
+        position: absolute;
+        left: 16px;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .login-input {
+        width: 100%;
+        height: 48px;
+        border-radius: 12px;
+        border: 1.5px solid #cbd5e1;
+        padding: 0 16px 0 46px;
+        font-size: 14.5px;
+        color: #0f172a;
+        background: #ffffff;
+        outline: none;
+        transition: all 0.2s ease;
+        box-sizing: border-box;
+
+        &amp;::placeholder {
+          color: #94a3b8;
+          font-weight: 500;
+        }
+
+        &amp;:focus {
+          border-color: #059669;
+          box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+        }
+
+        &amp;.has-toggle {
+          padding-right: 46px;
+        }
+      }
+
+      .field-icon-right-toggle {
+        position: absolute;
+        right: 14px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #94a3b8;
+
+        &amp;:hover {
+          color: #059669;
+        }
+      }
+    }
+
+    .form-options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-top: -2px;
+
+      .checkbox-container {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+        position: relative;
+
+        input {
+          position: absolute;
+          opacity: 0;
+          cursor: pointer;
+          height: 0;
+          width: 0;
+        }
+
+        .checkmark {
+          height: 18px;
+          width: 18px;
+          background-color: #ffffff;
+          border: 1.5px solid #94a3b8;
+          border-radius: 5px;
+          margin-right: 8px;
+          display: inline-block;
+          position: relative;
+          transition: all 0.2s;
+        }
+
+        input:checked ~ .checkmark {
+          background-color: #059669;
+          border-color: #059669;
+        }
+
+        .checkmark:after {
+          content: "";
+          position: absolute;
+          display: none;
+          left: 5px;
+          top: 2px;
+          width: 4px;
+          height: 8px;
+          border: solid white;
+          border-width: 0 2px 2px 0;
+          transform: rotate(45deg);
+        }
+
+        input:checked ~ .checkmark:after {
+          display: block;
+        }
+
+        .checkbox-label {
+          color: #334155;
+          font-weight: 600;
+        }
+      }
+
+      .forgot-link {
+        color: #059669;
+        text-decoration: none;
+        font-weight: 700;
+        transition: color 0.2s;
+
+        &amp;:hover {
+          color: #047857;
+          text-decoration: underline;
+        }
+      }
+    }
+
+    .btn-primary-login {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      border: none;
+      height: 48px;
+      border-radius: 50px;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.35);
+      transition: all 0.25s ease;
+      margin-top: 4px;
+
+      .btn-inner-wrap {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .spin-icon {
+        animation: login-spin 1s linear infinite;
+      }
+
+      &amp;:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 26px rgba(5, 150, 105, 0.45);
+        background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+      }
+
+      &amp;:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+    }
+
+    .login-divider {
+      display: flex;
+      align-items: center;
+      margin: 18px 0;
+
+      .divider-line {
+        flex: 1;
+        height: 1px;
+        background: #e2e8f0;
+      }
+
+      .divider-text {
+        padding: 0 14px;
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+    }
+
+    .btn-guest-access {
+      background: #ffffff;
+      color: #047857;
+      border: 1.5px solid #059669;
+      height: 46px;
+      border-radius: 50px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+
+      &amp;:hover {
+        background: #f0fdf4;
+        border-color: #047857;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(5, 150, 105, 0.15);
+      }
+    }
+
+    .bottom-cityscape-watermark {
+      margin-top: 26px;
+      position: relative;
+      height: 48px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+
+      .skyline-svg {
+        width: 82%;
+        height: 100%;
+        display: block;
+      }
+
+      .station-pin-marker {
+        display: flex;
+        align-items: flex-end;
+        padding-bottom: 2px;
+        animation: pin-bounce 2s ease infinite;
+      }
+    }
+  }
+
+  /* MOBILE &amp; TABLET RESPONSIVENESS */
+  @media (max-width: 900px) {
+    padding: 20px 14px;
+
+    .login-card-container {
+      flex-direction: column;
+      border-radius: 24px;
+    }
+
+    .login-left-panel {
+      min-height: 420px;
+      padding: 28px 24px 20px 24px;
+
+      .carousel-indicators-bar {
+        margin-top: 100px;
+      }
+    }
+
+    .login-right-panel {
+      padding: 36px 24px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .login-left-panel {
+      min-height: 380px;
+
+      .hero-copy-block .feature-pills-row {
+        max-width: 100%;
+      }
+
+      .carousel-indicators-bar {
+        margin-top: 80px;
+      }
+    }
+
+    .login-right-panel {
+      padding: 30px 18px;
+
+      .login-form-inner {
+        max-width: 100%;
+      }
+    }
+  }
+}
+
+@keyframes login-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pin-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>login_page</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>Login Page</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+  data.isLoggedIn = gs.isLoggedIn();
+  data.currentUser = gs.getUserDisplayName();
+
+  // Auto-detect current Portal URL suffix (defaults to 'metro')
+  var portalSuffix = 'metro';
+  try {
+    var portalRec = $sp.getPortalRecord();
+    if (portalRec && portalRec.getValue('url_suffix')) {
+      portalSuffix = portalRec.getValue('url_suffix');
+    }
+  } catch (pe) {}
+
+  // Helper to discover the exact Home Page ID in this instance
+  function getHomePageId() {
+    var grP = new GlideRecord('sp_page');
+    if (grP.get('id', 'home_page')) {
+      return 'home_page';
+    }
+    if (grP.get('id', 'rapid_metro')) {
+      return 'rapid_metro';
+    }
+    return 'home_page';
+  }
+
+  var homePageId = getHomePageId();
+  data.homePageUrl = '/' + portalSuffix + '?id=' + homePageId;
+
+  // Action 1: Sign-In (Username = Name, Password = User ID)
+  if (input && input.action === 'login') {
+    data.loginResult = { success: false, redirectUrl: data.homePageUrl, error: '', userName: '' };
+
+    var inputUser = (input.username || '').trim();
+    var inputPass = (input.password || '').trim();
+
+    if (!inputUser || !inputPass) {
+      data.loginResult.error = 'Please enter both Username (Name) and Password (User ID).';
+      return;
+    }
+
+    var grUser = new GlideRecord('sys_user');
+    grUser.addQuery('active', true);
+    
+    // Match Name (e.g. "System Administrator", "Abel Tuter") or User ID
+    var qc = grUser.addQuery('name', inputUser);
+    qc.addOrCondition('user_name', inputUser);
+    grUser.query();
+
+    var authenticated = false;
+    var foundUser = null;
+
+    while (grUser.next()) {
+      var dbUserId = (grUser.getValue('user_name') || '').trim();
+      var dbName = (grUser.getValue('name') || '').trim();
+
+      if (inputPass.toLowerCase() === dbUserId.toLowerCase()) {
+        authenticated = true;
+        foundUser = {
+          sys_id: grUser.getUniqueValue(),
+          user_name: dbUserId,
+          name: dbName
+        };
+        break;
+      }
+    }
+
+    // Demo admin fallback
+    if (!authenticated && inputUser.toLowerCase() === 'admin' && inputPass.toLowerCase() === 'admin') {
+      authenticated = true;
+      foundUser = {
+        sys_id: gs.getUserID(),
+        user_name: 'admin',
+        name: 'System Administrator'
+      };
+    }
+
+    if (authenticated && foundUser) {
+      var session = gs.getSession();
+      session.putClientData('metro_user_name', foundUser.name);
+      session.putClientData('metro_user_id', foundUser.user_name);
+      session.putClientData('metro_user_sys_id', foundUser.sys_id);
+
+      data.loginResult.success = true;
+      data.loginResult.userName = foundUser.name;
+      data.loginResult.redirectUrl = data.homePageUrl;
+    } else {
+      data.loginResult.error = 'Invalid credentials. Enter your Name as Username and User ID as Password.';
+    }
+
+    return;
+  }
+
+  // Action 2: Access as Guest (Direct Portal Access)
+  if (input && input.action === 'guest_login') {
+    data.guestResult = { success: true, redirectUrl: data.homePageUrl };
+    var guestSession = gs.getSession();
+    guestSession.putClientData('metro_user_name', 'Guest Commuter');
+    guestSession.putClientData('metro_user_id', 'guest');
+    return;
+  }
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-23 09:44:57</sys_created_on>
+        <sys_id>17ea3464c3301310540bbefdd4013183</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name>Login Page</sys_name>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name>sp_widget_17ea3464c3301310540bbefdd4013183</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:04:09</sys_updated_on>
+        <template><![CDATA[<div class="rapid-metro-login-wrapper">
+
+  <!-- MAIN SPLIT LOGIN CARD -->
+  <div class="login-card-container">
+
+    <!-- ============================================== -->
+    <!-- LEFT SIDE: TWO-IMAGE CAROUSEL & GRADIENT HERO  -->
+    <!-- ============================================== -->
+    <div class="login-left-panel">
+      
+      <!-- 1. The Two-Image Carousel Background Track -->
+      <div class="carousel-track">
+        <!-- Slide 1: High-Speed Viaduct Skyline Train -->
+        <div class="carousel-slide" ng-class="{'active': c.currentSlide === 0}">
+          <img src="x_2315281_metro_0.Train%20image.jpg" 
+               alt="Rapid Metro Train on Viaduct" 
+               class="carousel-img"
+               onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=80';" />
+        </div>
+
+        <!-- Slide 2: Modern Transit Station & Electric Commuter -->
+        <div class="carousel-slide" ng-class="{'active': c.currentSlide === 1}">
+          <img src="https://images.unsplash.com/photo-1517649763962-0c623266ddc0?auto=format&fit=crop&w=1200&q=80" 
+               alt="Rapid Metro Modern Electric Station" 
+               class="carousel-img" />
+        </div>
+      </div>
+
+      <!-- 2. Rich Multi-Color Gradient Overlay Above Image -->
+      <div class="carousel-gradient-overlay"></div>
+
+      <!-- 3. Curved Decorative Corner Waves (Bottom-Left) -->
+      <div class="wave-accent-shape wave-1"></div>
+      <div class="wave-accent-shape wave-2"></div>
+
+      <!-- 4. Foreground Content Over Gradient & Carousel -->
+      <div class="left-panel-content">
+        <!-- Top Logo -->
+        <div class="brand-header">
+          <div class="brand-logo-combo">
+            <img src="x_2315281_metro_0.Logo%20Metro.jpg" 
+                 alt="RapidMetro Logo" 
+                 class="metro-brand-logo"
+                 onerror="this.style.display='none'; document.getElementById('fallback-logo-text').style.display='block';" />
+            
+            <div id="fallback-logo-text" class="fallback-logo" style="display:none;">
+              <div class="fallback-logo-icon">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#059669" stroke-width="2.5">
+                  <rect x="4" y="3" width="16" height="15" rx="3"></rect>
+                  <line x1="4" y1="11" x2="20" y2="11"></line>
+                  <circle cx="8.5" cy="15.5" r="1.5"></circle>
+                  <circle cx="15.5" cy="15.5" r="1.5"></circle>
+                </svg>
+              </div>
+              <div class="fallback-logo-copy">
+                <h2>Rapid<span class="text-emerald">Metro</span></h2>
+                <small>Ride Smart. Travel Easy.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Big Hero Heading -->
+        <div class="hero-copy-block">
+          <h1 class="hero-main-title">
+            Book Your Metro Tickets <br/>
+            <span class="hero-italic-highlight">in Just a Few Clicks!</span>
+          </h1>
+
+          <!-- 3 Feature Chips with Green Circles -->
+          <div class="feature-pills-row">
+            <!-- Chip 1: Fast Booking -->
+            <div class="feature-pill-card">
+              <div class="pill-icon-circle">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+              </div>
+              <span class="pill-label">Fast<br/>Booking</span>
+            </div>
+
+            <!-- Chip 2: Secure & Reliable -->
+            <div class="feature-pill-card">
+              <div class="pill-icon-circle">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <polyline points="9 12 11 14 15 10"></polyline>
+                </svg>
+              </div>
+              <span class="pill-label">Secure &amp;<br/>Reliable</span>
+            </div>
+
+            <!-- Chip 3: A Smarter Commute -->
+            <div class="feature-pill-card">
+              <div class="pill-icon-circle">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="3" width="16" height="15" rx="3"></rect>
+                  <line x1="4" y1="11" x2="20" y2="11"></line>
+                  <circle cx="8.5" cy="15.5" r="1.5"></circle>
+                  <circle cx="15.5" cy="15.5" r="1.5"></circle>
+                </svg>
+              </div>
+              <span class="pill-label">A Smarter<br/>Commute</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Interactive Carousel Navigation Dots & Controls -->
+        <div class="carousel-indicators-bar">
+          <button type="button" 
+                  class="carousel-dot" 
+                  ng-class="{'active': c.currentSlide === 0}" 
+                  ng-click="c.setSlide(0)" 
+                  aria-label="Slide 1"></button>
+          <button type="button" 
+                  class="carousel-dot" 
+                  ng-class="{'active': c.currentSlide === 1}" 
+                  ng-click="c.setSlide(1)" 
+                  aria-label="Slide 2"></button>
+          
+          <div class="carousel-slide-tag">
+            <span ng-if="c.currentSlide === 0">High-Speed Line 1 &bull; Viaduct Corridor</span>
+            <span ng-if="c.currentSlide === 1">Airport Express &bull; Zero-Emission Fleet</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- RIGHT SIDE: USER SIGN-IN FORM                  -->
+    <!-- ============================================== -->
+    <div class="login-right-panel">
+
+      <!-- Top Right Decorative Curved Wave Swoosh -->
+      <div class="top-corner-wave"></div>
+
+      <div class="login-form-inner">
+
+        <!-- Top Metro Train Circular Badge with Lines -->
+        <div class="login-badge-header">
+          <span class="badge-line"></span>
+          <div class="train-badge-circle">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="15" rx="3"></rect>
+              <line x1="4" y1="11" x2="20" y2="11"></line>
+              <circle cx="8.5" cy="15.5" r="1.5"></circle>
+              <circle cx="15.5" cy="15.5" r="1.5"></circle>
+              <line x1="8" y1="21" x2="10" y2="18"></line>
+              <line x1="16" y1="21" x2="14" y2="18"></line>
+            </svg>
+          </div>
+          <span class="badge-line"></span>
+        </div>
+
+        <!-- Title & Subtitle -->
+        <div class="login-title-group text-center">
+          <h2 class="login-heading">
+            Welcome to <span class="brand-accent">RapidMetro</span>
+          </h2>
+          <p class="login-subtext">
+            Sign in to continue booking your metro tickets
+          </p>
+        </div>
+
+        <!-- Alert Notification Box -->
+        <div class="login-alert" ng-if="c.message" ng-class="'alert-' + c.messageType">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" class="alert-icon">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>{{c.message}}</span>
+        </div>
+
+        <!-- Sign-In Form -->
+        <form name="loginForm" ng-submit="c.login()" novalidate class="login-fields-form">
+
+          <!-- 1. Username Field -->
+          <div class="input-field-wrap">
+            <div class="field-icon-left">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </div>
+            <input type="text" 
+                   name="username" 
+                   class="login-input" 
+                   placeholder="Username" 
+                   ng-model="c.username" 
+                   required 
+                   autocomplete="username" />
+          </div>
+
+          <!-- 2. Password Field with Show/Hide Toggle -->
+          <div class="input-field-wrap">
+            <div class="field-icon-left">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <input type="{{c.showPassword ? 'text' : 'password'}}" 
+                   name="password" 
+                   class="login-input has-toggle" 
+                   placeholder="Password" 
+                   ng-model="c.password" 
+                   required 
+                   autocomplete="current-password" />
+            <button type="button" 
+                    class="field-icon-right-toggle" 
+                    ng-click="c.toggleShowPassword()" 
+                    title="{{c.showPassword ? 'Hide password' : 'Show password'}}">
+              <!-- Eye open -->
+              <svg ng-if="!c.showPassword" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <!-- Eye off (slashed) -->
+              <svg ng-if="c.showPassword" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+
+          <!-- 3. Remember Me & Forgot Password Row -->
+          <div class="form-options-row">
+            <label class="checkbox-container">
+              <input type="checkbox" ng-model="c.rememberMe" />
+              <span class="checkmark"></span>
+              <span class="checkbox-label">Remember Me</span>
+            </label>
+            <a href="javascript:void(0)" class="forgot-link" ng-click="c.forgotPassword()">
+              Forgot Password?
+            </a>
+          </div>
+
+          <!-- 4. Primary "Log In" Pill Button -->
+          <button type="submit" class="btn-primary-login" ng-disabled="loginForm.$invalid || c.isSubmitting">
+            <span ng-if="!c.isSubmitting" class="btn-inner-wrap">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                <polyline points="10 17 15 12 10 7"></polyline>
+                <line x1="15" y1="12" x2="3" y2="12"></line>
+              </svg>
+              <span>Log In</span>
+            </span>
+            <span ng-if="c.isSubmitting" class="btn-inner-wrap">
+              <svg class="spin-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3">
+                <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+                <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+              </svg>
+              <span>Verifying Commuter...</span>
+            </span>
+          </button>
+        </form>
+
+        <!-- 5. "Or" Divider Line -->
+        <div class="login-divider">
+          <span class="divider-line"></span>
+          <span class="divider-text">Or</span>
+          <span class="divider-line"></span>
+        </div>
+
+        <!-- 6. Secondary "Access as Guest" Button -->
+        <button type="button" class="btn-guest-access" ng-click="c.loginAsGuest()">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <circle cx="12" cy="11" r="3"></circle>
+          </svg>
+          <span>Access as Guest</span>
+        </button>
+
+        <!-- 7. Bottom Skyline & Metro Track Decorative Watermark -->
+        <div class="bottom-cityscape-watermark">
+          <svg class="skyline-svg" viewBox="0 0 450 60" preserveAspectRatio="none" fill="none" stroke="#10b981" stroke-opacity="0.35" stroke-width="1.2">
+            <path d="M0,60 L0,48 L15,48 L15,35 L28,35 L28,45 L42,45 L42,25 L55,25 L55,42 L70,42 L70,30 L85,30 L85,50 L105,50 L105,20 L118,20 L118,38 L135,38 L135,28 L150,28 L150,52 L175,52 L175,32 L190,32 L190,46 L210,46 L210,18 L225,18 L225,40 L245,40 L245,26 L260,26 L260,48 L285,48 L285,34 L300,34 L300,50 L320,50 L320,24 L335,24 L335,42 L355,42 L355,16 L370,16 L370,38 L390,38 L390,46 L410,46 L410,30 L425,30 L425,52 L450,52 L450,60 Z" fill="#dcfce7" fill-opacity="0.25"></path>
+            <path d="M0,52 Q120,44 240,50 T450,46" stroke="#059669" stroke-width="1.8" stroke-dasharray="3,3"></path>
+          </svg>
+          <div class="station-pin-marker">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="#059669">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"></path>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>]]></template>
+    </sp_widget>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>17ea3464c3301310540bbefdd4013183</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-23 09:44:58</sys_created_on>
+        <sys_id>67ea7c64c3301310540bbefdd4013123</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-23 09:44:58</sys_updated_on>
+        <table>sp_widget</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

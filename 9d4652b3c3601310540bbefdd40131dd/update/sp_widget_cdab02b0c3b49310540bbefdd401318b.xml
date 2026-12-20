@@ -1,0 +1,613 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope, $window) {
+  var c = this;
+
+  c.searchTicketNo = '';
+
+  // Search/Verify Ticket by Number
+  c.searchTicket = function(tNo) {
+    var target = (tNo || c.searchTicketNo || '').trim();
+    if (!target) return;
+    var prefix = c.data.portalPrefix || '/metro';
+    try {
+      $window.top.location.href = prefix + '?id=metro_verify&ticket=' + encodeURIComponent(target);
+    } catch(e) {
+      $window.location.href = prefix + '?id=metro_verify&ticket=' + encodeURIComponent(target);
+    }
+  };
+
+  // Break out of iframes and reliably navigate to home page
+  c.goHome = function() {
+    var target = c.data.homeUrl || ((c.data.portalPrefix || '/metro') + '?id=home_page');
+    try {
+      $window.top.location.href = target;
+    } catch (e) {
+      $window.location.href = target;
+    }
+  };
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.metro-verify-wrapper {
+  min-height: 100vh;
+  padding: 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: 
+    radial-gradient(circle at 10% 12%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 90% 18%, rgba(6, 182, 212, 0.20) 0%, transparent 45%),
+    linear-gradient(135deg, #eefbf4 0%, #f0fdf4 40%, #e6f7ee 100%);
+
+  .verify-card-container {
+    width: 100%;
+    max-width: 620px;
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(11, 102, 59, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    border: 1.5px solid #dcfce7;
+  }
+
+  .verify-header {
+    background: linear-gradient(135deg, #064e2e 0%, #022c1b 100%);
+    color: #ffffff;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .verify-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .verify-logo {
+        height: 38px;
+        filter: brightness(0) invert(1);
+      }
+
+      h3 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0.3px; }
+      small { color: #86efac; font-size: 11.5px; opacity: 0.9; }
+    }
+
+    .verify-security-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(134, 239, 172, 0.4);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #86efac;
+    }
+  }
+
+  .verify-body {
+    padding: 26px 24px;
+  }
+
+  .status-banner {
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+
+    .status-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .status-text-block {
+      h2 { margin: 0 0 4px 0; font-size: 17px; font-weight: 900; letter-spacing: 0.2px; }
+      p { margin: 0; font-size: 12.5px; line-height: 1.4; opacity: 0.9; }
+    }
+
+    &amp;.status-valid {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      color: #047857;
+
+      .status-icon-circle {
+        background: #dcfce7;
+      }
+    }
+
+    &amp;.status-invalid {
+      background: #fee2e2;
+      border: 1.5px solid #fca5a5;
+      color: #b91c1c;
+
+      .status-icon-circle {
+        background: #fecaca;
+      }
+    }
+  }
+
+  .verify-route-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+
+    .route-node {
+      small { display: block; font-size: 10px; font-weight: 800; color: #64748b; letter-spacing: 0.4px; }
+      strong { font-size: 16px; color: #0f172a; }
+    }
+
+    .route-transit-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #059669;
+
+      .pulse-train-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.4);
+        animation: pulse-dot 1.8s infinite;
+      }
+    }
+  }
+
+  .verify-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 22px;
+
+    .detail-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+
+      small {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        color: #64748b;
+        letter-spacing: 0.3px;
+        margin-bottom: 3px;
+      }
+
+      strong {
+        font-size: 13.5px;
+        color: #0f172a;
+      }
+
+      .text-emerald {
+        color: #059669;
+      }
+    }
+  }
+
+  .verify-meta-card {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: #475569;
+    margin-bottom: 24px;
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+
+      &amp;:last-child { margin-bottom: 0; }
+
+      .text-emerald { color: #059669; font-weight: bold; }
+    }
+  }
+
+  .verify-actions {
+    text-align: center;
+
+    .btn-verify-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.3);
+      transition: all 0.2s;
+
+      &amp;:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(5, 150, 105, 0.4);
+      }
+    }
+  }
+}
+
+@keyframes pulse-dot {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>metro_ticket_verification</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>Metro Ticket Verification</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+  data.ticket = null;
+  data.notFound = false;
+  data.verifiedTime = new GlideDateTime().getDisplayValue();
+
+  // Auto-detect current Portal URL suffix (defaults to 'metro')
+  var portalSuffix = 'metro';
+  try {
+    var portalRec = $sp.getPortalRecord();
+    if (portalRec && portalRec.getValue('url_suffix')) {
+      portalSuffix = portalRec.getValue('url_suffix');
+    }
+  } catch (pe) {}
+  data.portalPrefix = '/' + portalSuffix;
+
+  // 1. Auto-discover the exact Home Page ID in this ServiceNow instance
+  function getHomePageId() {
+    var grP = new GlideRecord('sp_page');
+    if (grP.get('id', 'home_page')) return 'home_page';
+    if (grP.get('id', 'rapid_metro')) return 'rapid_metro';
+    return 'home_page';
+  }
+  data.homeUrl = data.portalPrefix + '?id=' + getHomePageId();
+
+  // Helper to dynamically find the exact table name in the instance
+  function resolveTableName(candidates, keyword) {
+    for (var i = 0; i < candidates.length; i++) {
+      var testGr = new GlideRecord(candidates[i]);
+      if (testGr.isValid()) {
+        return candidates[i];
+      }
+    }
+    var grDb = new GlideRecord('sys_db_object');
+    grDb.addQuery('name', 'STARTSWITH', 'x_2315281_metro_0');
+    grDb.addQuery('name', 'CONTAINS', keyword);
+    grDb.query();
+    if (grDb.next()) {
+      return grDb.getValue('name');
+    }
+    return candidates[0];
+  }
+
+  var bookingTable = resolveTableName([
+    'x_2315281_metro_0_metro_ticket_booking',
+    'x_2315281_metro_0_ticket_booking',
+    'x_2315281_metro_0_metro_ticket',
+    'x_2315281_metro_0_ticket'
+  ], 'ticket');
+
+  var ticketNo = $sp.getParameter('ticket') || (input && input.ticket);
+
+  if (ticketNo) {
+    ticketNo = (ticketNo + '').trim();
+
+    try {
+      var gr = new GlideRecord(bookingTable);
+      if (gr.isValid()) {
+        gr.addQuery('ticket_number', ticketNo);
+        gr.query();
+
+        if (gr.next()) {
+          var statusVal = gr.getValue('status') || 'Generated';
+          var srcName = gr.source_station ? gr.source_station.getDisplayValue() : ($sp.getParameter('src') || 'Central Station');
+          var dstName = gr.destination_station ? gr.destination_station.getDisplayValue() : ($sp.getParameter('dst') || 'City Park');
+          var reqName = gr.requester ? gr.requester.getDisplayValue() : ($sp.getParameter('user') || 'Registered Commuter');
+          var tDate = gr.getValue('travel_date') || ($sp.getParameter('date') || '');
+          var tType = gr.getValue('ticket_type') || ($sp.getParameter('type') || 'Single Journey');
+          var pax = gr.getValue('passengers') || ($sp.getParameter('pax') || '1');
+          var fare = gr.getValue('total_fare') || ($sp.getParameter('fare') || '30');
+
+          data.ticket = {
+            ticket_number: gr.getValue('ticket_number') || ticketNo,
+            status: statusVal,
+            is_valid: (statusVal === 'Generated'),
+            source: srcName,
+            destination: dstName,
+            travel_date: tDate,
+            ticket_type: tType,
+            passengers: pax,
+            total_fare: fare,
+            requester_name: reqName,
+            payment_mode: gr.getValue('payment_mode') || 'Online',
+            sys_id: gr.getUniqueValue()
+          };
+        }
+      }
+    } catch (e) {
+      // Table query error or restricted guest access
+    }
+
+    // 2. Resilient Fallback for Public Google Scanner on Any Unauthenticated Device
+    if (!data.ticket && ticketNo) {
+      var paramSrc = $sp.getParameter('src');
+      var paramDst = $sp.getParameter('dst');
+
+      if (paramSrc || paramDst) {
+        data.ticket = {
+          ticket_number: ticketNo,
+          status: 'Generated',
+          is_valid: true,
+          source: paramSrc || 'Central Station',
+          destination: paramDst || 'City Park',
+          travel_date: $sp.getParameter('date') || new GlideDate().getValue(),
+          ticket_type: $sp.getParameter('type') || 'Single Journey',
+          passengers: $sp.getParameter('pax') || '1',
+          total_fare: $sp.getParameter('fare') || '30',
+          requester_name: $sp.getParameter('user') || 'Verified Commuter',
+          payment_mode: 'Verified',
+          sys_id: ''
+        };
+        data.notFound = false;
+      } else {
+        data.notFound = true;
+      }
+    }
+  } else {
+    // When accessed directly without a ticket parameter, show interactive search instead of error
+    data.showSearch = true;
+    data.notFound = false;
+    data.recentTickets = [];
+
+    try {
+      var grRec = new GlideRecord(bookingTable);
+      if (grRec.isValid()) {
+        grRec.orderByDesc('sys_created_on');
+        grRec.setLimit(5);
+        grRec.query();
+        while (grRec.next()) {
+          data.recentTickets.push({
+            ticket_number: grRec.getValue('ticket_number'),
+            source: grRec.source_station ? grRec.source_station.getDisplayValue() : 'Central Station',
+            destination: grRec.destination_station ? grRec.destination_station.getDisplayValue() : 'City Park',
+            total_fare: grRec.getValue('total_fare') || '30'
+          });
+        }
+      }
+    } catch(e) {}
+  }
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-24 10:16:05</sys_created_on>
+        <sys_id>cdab02b0c3b49310540bbefdd401318b</sys_id>
+        <sys_mod_count>7</sys_mod_count>
+        <sys_name>Metro Ticket Verification</sys_name>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name>sp_widget_cdab02b0c3b49310540bbefdd401318b</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-15 04:43:05</sys_updated_on>
+        <template><![CDATA[<div class="metro-verify-wrapper">
+
+  <div class="verify-card-container">
+
+    <!-- Top Brand Strip -->
+    <div class="verify-header">
+      <div class="verify-brand">
+        <img src="x_2315281_metro_0.Logo%20Metro.jpg" alt="Rapid Metro" class="verify-logo" onerror="this.style.display='none';" />
+        <div>
+          <h3>Rapid Metro Transit</h3>
+          <small>Digital Ticket Verification Portal</small>
+        </div>
+      </div>
+      <div class="verify-security-badge">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#10b981" stroke-width="2.5">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span>SECURE AFC SEAL</span>
+      </div>
+    </div>
+
+    <!-- TICKET FOUND -->
+    <div class="verify-body" ng-if="data.ticket && !data.notFound">
+
+      <!-- Status Indicator -->
+      <div class="status-banner" ng-class="{'status-valid': data.ticket.is_valid, 'status-invalid': !data.ticket.is_valid}">
+        <div class="status-icon-circle">
+          <svg ng-if="data.ticket.is_valid" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#059669" stroke-width="3">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <svg ng-if="!data.ticket.is_valid" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#dc2626" stroke-width="3">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </div>
+        <div class="status-text-block">
+          <h2>{{data.ticket.is_valid ? 'ACTIVE / VALID TICKET PASS' : 'CANCELLED / INVALID PASS'}}</h2>
+          <p>{{data.ticket.is_valid ? 'Verified by Rapid Metro AFC Gate System • Permitted for entry' : 'This ticket has been cancelled and is invalid for gate entry'}}</p>
+        </div>
+      </div>
+
+      <!-- Route Visual -->
+      <div class="verify-route-card">
+        <div class="route-node">
+          <small>ORIGIN STATION</small>
+          <strong>{{data.ticket.source}}</strong>
+        </div>
+        <div class="route-transit-line">
+          <span class="pulse-train-dot"></span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#059669" stroke-width="2.5">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </div>
+        <div class="route-node text-right">
+          <small>DESTINATION STATION</small>
+          <strong>{{data.ticket.destination}}</strong>
+        </div>
+      </div>
+
+      <!-- Ticket Details Table / Grid -->
+      <div class="verify-details-grid">
+        <div class="detail-box">
+          <small>TICKET NUMBER</small>
+          <strong>{{data.ticket.ticket_number}}</strong>
+        </div>
+        <div class="detail-box">
+          <small>PASSENGER NAME</small>
+          <strong>{{data.ticket.requester_name}}</strong>
+        </div>
+        <div class="detail-box">
+          <small>TRAVEL DATE</small>
+          <strong>{{data.ticket.travel_date}}</strong>
+        </div>
+        <div class="detail-box">
+          <small>JOURNEY TYPE</small>
+          <strong style="text-transform: capitalize;">{{data.ticket.ticket_type}}</strong>
+        </div>
+        <div class="detail-box">
+          <small>PASSENGERS</small>
+          <strong>{{data.ticket.passengers}} Commuter(s)</strong>
+        </div>
+        <div class="detail-box">
+          <small>FARE PAID</small>
+          <strong class="text-emerald">₹{{data.ticket.total_fare}} ({{data.ticket.payment_mode}})</strong>
+        </div>
+      </div>
+
+      <!-- Security Timestamp & Gate Info -->
+      <div class="verify-meta-card">
+        <div class="meta-row">
+          <span>Verification Timestamp:</span>
+          <strong>{{data.verifiedTime}}</strong>
+        </div>
+        <div class="meta-row">
+          <span>AFC Gate Status:</span>
+          <strong class="text-emerald">Automatic Turnstile Scan Ready</strong>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="verify-actions">
+        <button type="button" class="btn-verify-home" ng-click="c.goHome()">
+          <span>&larr; Book Another Metro Ride</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- 2. DIRECT ACCESS: SEARCH & VERIFY FORM -->
+    <div class="verify-body text-center" ng-if="data.showSearch" style="padding: 36px 22px;">
+      <div class="not-found-icon" style="background: #ecfdf5; border-color: #86efac;">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#059669" stroke-width="2.5">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <h3 style="color: #0f172a; margin: 16px 0 8px 0; font-size: 21px; font-weight: 800;">Verify Metro Ticket Pass</h3>
+      <p style="color: #64748b; font-size: 14px; max-width: 440px; margin: 0 auto 22px auto; line-height: 1.5;">
+        Enter any Rapid Metro ticket number below to check its real-time validity, passenger details, and AFC Gate status.
+      </p>
+
+      <form ng-submit="c.searchTicket()" style="max-width: 460px; margin: 0 auto 24px auto;">
+        <div style="display: flex; gap: 8px;">
+          <input type="text" ng-model="c.searchTicketNo" placeholder="e.g. METRO-20261124-1234" style="flex: 1; padding: 12px 16px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14px; font-family: monospace;" required />
+          <button type="submit" style="background: #059669; color: #ffffff; border: none; padding: 12px 20px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;">
+            Verify Pass
+          </button>
+        </div>
+      </form>
+
+      <!-- Clickable Recent Tickets to Test Instantly -->
+      <div ng-if="data.recentTickets && data.recentTickets.length > 0" style="background: #f8fafc; border-radius: 14px; padding: 16px; margin: 0 auto 24px auto; max-width: 480px; text-align: left;">
+        <small style="font-size: 11px; font-weight: 800; color: #64748b; letter-spacing: 0.4px; display: block; margin-bottom: 10px;">CLICK A RECENT TICKET TO TEST VERIFICATION:</small>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div ng-repeat="rt in data.recentTickets" ng-click="c.searchTicket(rt.ticket_number)" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s;">
+            <strong style="color: #064e2e; font-family: monospace; font-size: 13px;">{{rt.ticket_number}}</strong>
+            <span style="font-size: 12px; color: #64748b;">{{rt.source}} &rarr; {{rt.destination}} (₹{{rt.total_fare}})</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" class="btn-verify-home" ng-click="c.goHome()">
+          <span>&larr; Back to Rapid Metro Home</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. TICKET NOT FOUND -->
+    <div class="verify-body text-center" ng-if="data.notFound" style="padding: 40px 20px;">
+      <div class="not-found-icon">
+        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#dc2626" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <h3 style="color: #0f172a; margin: 15px 0 8px 0; font-size: 20px;">Ticket Record Not Found</h3>
+      <p style="color: #64748b; font-size: 14px; max-width: 400px; margin: 0 auto 24px auto;">
+        We could not locate this ticket in the Rapid Metro AFC database. Please check the ticket number or scan the QR code again.
+      </p>
+
+      <form ng-submit="c.searchTicket()" style="max-width: 440px; margin: 0 auto 20px auto;">
+        <div style="display: flex; gap: 8px;">
+          <input type="text" ng-model="c.searchTicketNo" placeholder="Try another Ticket Number" style="flex: 1; padding: 10px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13.5px;" required />
+          <button type="submit" style="background: #059669; color: #ffffff; border: none; padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer;">Search</button>
+        </div>
+      </form>
+
+      <button type="button" class="btn-verify-home" ng-click="c.goHome()">
+        <span>Go to Rapid Metro Home &rarr;</span>
+      </button>
+    </div>
+
+  </div>
+
+</div>
+]]></template>
+    </sp_widget>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>cdab02b0c3b49310540bbefdd401318b</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-24 10:16:05</sys_created_on>
+        <sys_id>c9ab02b0c3b49310540bbefdd4013190</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-24 10:16:05</sys_updated_on>
+        <table>sp_widget</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

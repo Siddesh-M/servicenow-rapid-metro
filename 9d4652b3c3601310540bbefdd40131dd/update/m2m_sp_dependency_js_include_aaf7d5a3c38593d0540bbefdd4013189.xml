@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="m2m_sp_dependency_js_include">
+    <m2m_sp_dependency_js_include action="INSERT_OR_UPDATE">
+        <order>100</order>
+        <sp_dependency display_value="Razorpay Checkout">9b471563c38593d0540bbefdd401312a</sp_dependency>
+        <sp_js_include display_value="https://checkout.razorpay.com/v1/checkout.js">85b7dd63c38593d0540bbefdd40131fb</sp_js_include>
+        <sys_class_name>m2m_sp_dependency_js_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-15 05:49:21</sys_created_on>
+        <sys_id>aaf7d5a3c38593d0540bbefdd4013189</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Razorpay Checkout.https://checkout.razorpay.com/v1/checkout.js</sys_name>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name>m2m_sp_dependency_js_include_aaf7d5a3c38593d0540bbefdd4013189</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-15 05:49:21</sys_updated_on>
+    </m2m_sp_dependency_js_include>
+</record_update>

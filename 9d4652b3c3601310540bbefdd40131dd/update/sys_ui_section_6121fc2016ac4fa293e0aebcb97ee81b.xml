@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_ui_section caption="Metro Station Details" section_id="6121fc2016ac4fa293e0aebcb97ee81b" sys_domain="global" table="x_2315281_metro_0_metro_station" version="3" view="">
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>.begin_split</element>
+            <position>0</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>a428f22e3c2b4d84ab8aadac5e8f011e</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Metro Station Details" display_value="Metro Station Details" name="x_2315281_metro_0_metro_station" sys_domain="global" view="Default view">6121fc2016ac4fa293e0aebcb97ee81b</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type>.begin_split</type>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>station_name</element>
+            <position>1</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>9966130f96924d3c9e14ed87f21fc4e0</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Metro Station Details" display_value="Metro Station Details" name="x_2315281_metro_0_metro_station" sys_domain="global" view="Default view">6121fc2016ac4fa293e0aebcb97ee81b</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>metro_line</element>
+            <position>2</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>8573a2a6128c4b8db6b0483990024f51</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Metro Station Details" display_value="Metro Station Details" name="x_2315281_metro_0_metro_station" sys_domain="global" view="Default view">6121fc2016ac4fa293e0aebcb97ee81b</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>.split</element>
+            <position>3</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>6e6d39bd63ea411eba1649c0a709e14f</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Metro Station Details" display_value="Metro Station Details" name="x_2315281_metro_0_metro_station" sys_domain="global" view="Default view">6121fc2016ac4fa293e0aebcb97ee81b</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type>.split</type>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>station_code</element>
+            <position>4</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>a148d26724b243b7b50b32ab6c50ebe8</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Metro Station Details" display_value="Metro Station Details" name="x_2315281_metro_0_metro_station" sys_domain="global" view="Default view">6121fc2016ac4fa293e0aebcb97ee81b</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>station_sequence</element>
+            <position>5</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>f828c5c52bbc4f5f80a301b59f7296d7</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Metro Station Details" display_value="Metro Station Details" name="x_2315281_metro_0_metro_station" sys_domain="global" view="Default view">6121fc2016ac4fa293e0aebcb97ee81b</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>.end_split</element>
+            <position>6</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_id>a9863b48debe4d77991a52c1a4d88eb7</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Metro Station Details" display_value="Metro Station Details" name="x_2315281_metro_0_metro_station" sys_domain="global" view="Default view">6121fc2016ac4fa293e0aebcb97ee81b</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <type>.end_split</type>
+        </sys_ui_element>
+        <sys_ui_section action="INSERT_OR_UPDATE">
+            <caption>Metro Station Details</caption>
+            <header>false</header>
+            <name>x_2315281_metro_0_metro_station</name>
+            <roles/>
+            <sys_class_name>sys_ui_section</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>6121fc2016ac4fa293e0aebcb97ee81b</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>x_2315281_metro_0_metro_station</sys_name>
+            <sys_overrides/>
+            <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+            <sys_update_name>sys_ui_section_6121fc2016ac4fa293e0aebcb97ee81b</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <title>false</title>
+            <view display_value="Default view" name="NULL">Default view</view>
+            <view_name/>
+        </sys_ui_section>
+    </sys_ui_section>
+</record_update>

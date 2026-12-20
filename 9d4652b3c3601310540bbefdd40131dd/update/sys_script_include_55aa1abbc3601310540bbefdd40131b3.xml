@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_2315281_metro_0.MetroFareCalculator</api_name>
+        <caller_access/>
+        <client_callable>true</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>MetroFareCalculator</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var MetroFareCalculator = Class.create();
+MetroFareCalculator.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
+
+    // Client-Callable function for GlideAjax
+    calculateFareAjax: function() {
+        var sourceSysId = this.getParameter('sysparm_source');
+        var destSysId = this.getParameter('sysparm_destination');
+        var ticketType = this.getParameter('sysparm_ticket_type') || 'single';
+        var passengers = parseInt(this.getParameter('sysparm_passengers') || '1', 10);
+
+        var result = this.calculateFare(sourceSysId, destSysId, ticketType, passengers);
+        return JSON.stringify(result);
+    },
+
+    // Main Calculation Logic
+    calculateFare: function(sourceSysId, destSysId, ticketType, passengers) {
+        var stationTable = 'x_2315281_metro_0_metro_station'; 
+
+        var response = {
+            success: false,
+            distanceKm: 0,
+            baseFare: 0,
+            totalFare: 0,
+            breakdown: '',
+            error: ''
+        };
+
+        if (!sourceSysId || !destSysId) {
+            response.error = 'Please select both Source and Destination stations.';
+            return response;
+        }
+
+        if (sourceSysId === destSysId) {
+            response.error = 'Source and Destination station cannot be the same.';
+            return response;
+        }
+
+        if (isNaN(passengers) || passengers < 1) passengers = 1;
+
+        // 1. Fetch Source Station
+        var grSource = new GlideRecord(stationTable);
+        if (!grSource.get(sourceSysId)) {
+            response.error = 'Source station not found.';
+            return response;
+        }
+        var sourceSeq = parseInt(grSource.getValue('station_sequence') || '0', 10);
+        var sourceLine = grSource.getValue('metro_line') || '';
+
+        // 2. Fetch Destination Station
+        var grDest = new GlideRecord(stationTable);
+        if (!grDest.get(destSysId)) {
+            response.error = 'Destination station not found.';
+            return response;
+        }
+        var destSeq = parseInt(grDest.getValue('station_sequence') || '0', 10);
+        var destLine = grDest.getValue('metro_line') || '';
+
+        // 3. Calculate Distance (2.5 KM per station hop)
+        var hops = Math.abs(destSeq - sourceSeq);
+        var distanceKm = (hops === 0 ? 1 : hops) * 2.5;
+
+        // Interchange penalty if lines are different
+        if (sourceLine !== destLine && sourceLine && destLine) {
+            distanceKm += 3.0;
+        }
+        response.distanceKm = distanceKm;
+
+        // 4. Fare Slabs:
+        // <= 5 km: Rs 20 | <= 12 km: Rs 30 | <= 21 km: Rs 40 | > 21 km: Rs 50
+        var baseRate = 20;
+        if (distanceKm <= 5) baseRate = 20;
+        else if (distanceKm <= 12) baseRate = 30;
+        else if (distanceKm <= 21) baseRate = 40;
+        else baseRate = 50;
+
+        // 5. Ticket type discounts
+        var perPassengerFare = baseRate;
+        if (ticketType === 'return') {
+            perPassengerFare = Math.round(baseRate * 2 * 0.90); // 10% round-trip discount
+        } else if (ticketType === 'day_pass') {
+            perPassengerFare = 150; // flat rate Rs 150
+            distanceKm = 0;
+        }
+
+        var totalFare = perPassengerFare * passengers;
+
+        response.success = true;
+        response.baseFare = perPassengerFare;
+        response.totalFare = totalFare;
+        response.breakdown = passengers + ' Passenger(s) x Rs ' + perPassengerFare + ' = Rs ' + totalFare;
+
+        return response;
+    },
+
+    type: 'MetroFareCalculator'
+});]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-21 08:52:48</sys_created_on>
+        <sys_id>55aa1abbc3601310540bbefdd40131b3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>MetroFareCalculator</sys_name>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name>sys_script_include_55aa1abbc3601310540bbefdd40131b3</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-21 08:52:48</sys_updated_on>
+    </sys_script_include>
+</record_update>

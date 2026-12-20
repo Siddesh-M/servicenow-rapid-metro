@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_ui_form_sections form_id="09102e96d78a48dba81a45261e4b3cb6" sys_domain="global" table="x_2315281_metro_0_ticket_book" version="3">
+        <sys_ui_form_section action="INSERT_OR_UPDATE">
+            <position>0</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>8ec101ca39ec4b37a2b1da077935eff4</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_overrides/>
+            <sys_ui_form display_value="x_2315281_metro_0_ticket_book" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">09102e96d78a48dba81a45261e4b3cb6</sys_ui_form>
+            <sys_ui_section caption="Ticket Booking Details" display_value="Ticket Booking Details" name="x_2315281_metro_0_ticket_book" sys_domain="global" view="Default view">e2ec7c1b29304bbc9cde3b7d6056a6d7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+        </sys_ui_form_section>
+        <sys_ui_form action="INSERT_OR_UPDATE">
+            <name>x_2315281_metro_0_ticket_book</name>
+            <roles/>
+            <sys_class_name>sys_ui_form</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-21 08:36:58</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>09102e96d78a48dba81a45261e4b3cb6</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>x_2315281_metro_0_ticket_book</sys_name>
+            <sys_overrides/>
+            <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+            <sys_update_name>sys_ui_form_sections_09102e96d78a48dba81a45261e4b3cb6</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-21 08:36:58</sys_updated_on>
+            <sys_user/>
+            <view display_value="Default view" name="NULL">Default view</view>
+            <view_name/>
+        </sys_ui_form>
+    </sys_ui_form_sections>
+</record_update>
