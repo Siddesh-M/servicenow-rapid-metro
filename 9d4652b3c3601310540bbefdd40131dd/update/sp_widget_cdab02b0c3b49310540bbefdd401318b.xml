@@ -5,6 +5,10 @@
   var c = this;
 
   c.searchTicketNo = '';
+  c.gateId = 'GATE-01';
+  c.isScanning = false;
+  c.scanAlert = null;
+  c.scanAlertType = 'info';
 
   // Search/Verify Ticket by Number
   c.searchTicket = function(tNo) {
@@ -16,6 +20,36 @@
     } catch(e) {
       $window.location.href = prefix + '?id=metro_verify&ticket=' + encodeURIComponent(target);
     }
+  };
+
+  // Trigger AFC Gate Entry / Exit Scan
+  c.triggerGateScan = function(direction) {
+    if (!c.data.ticket || !c.data.ticket.ticket_number || c.isScanning) return;
+    c.isScanning = true;
+    c.scanAlert = null;
+
+    var stationName = (direction === 'entry') ? c.data.ticket.source : c.data.ticket.destination;
+    c.server.get({
+      action: 'gate_scan',
+      direction: direction,
+      ticket: c.data.ticket.ticket_number,
+      station: stationName,
+      gateId: c.gateId || (direction === 'entry' ? 'ENTRY-GATE-01' : 'EXIT-GATE-01')
+    }).then(function(response) {
+      c.isScanning = false;
+      if (response.data && response.data.gateResult) {
+        var res = response.data.gateResult;
+        c.scanAlert = res.message;
+        c.scanAlertType = res.success ? 'success' : 'error';
+      }
+      if (response.data && response.data.ticket) {
+        c.data.ticket = response.data.ticket;
+      }
+    }).catch(function() {
+      c.isScanning = false;
+      c.scanAlert = 'Could not reach the AFC Gate server. Please try again.';
+      c.scanAlertType = 'error';
+    });
   };
 
   // Break out of iframes and reliably navigate to home page
@@ -126,6 +160,26 @@
       }
     }
 
+    &amp;.status-transit {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1d4ed8;
+
+      .status-icon-circle {
+        background: #dbeafe;
+      }
+    }
+
+    &amp;.status-pending {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #b45309;
+
+      .status-icon-circle {
+        background: #fef3c7;
+      }
+    }
+
     &amp;.status-invalid {
       background: #fee2e2;
       border: 1.5px solid #fca5a5;
@@ -207,7 +261,7 @@
     padding: 12px 16px;
     font-size: 12px;
     color: #475569;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
 
     .meta-row {
       display: flex;
@@ -218,6 +272,107 @@
 
       .text-emerald { color: #059669; font-weight: bold; }
     }
+  }
+
+  .gate-control-panel {
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+
+    .gate-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+
+      strong {
+        font-size: 12.5px;
+        color: #0f172a;
+      }
+
+      .gate-id-input {
+        width: 110px;
+        padding: 5px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 12px;
+        font-family: monospace;
+        text-align: center;
+      }
+    }
+
+    .gate-scan-alert {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+
+      &amp;.alert-ok {
+        background: #dcfce7;
+        color: #065f46;
+        border: 1px solid #86efac;
+      }
+
+      &amp;.alert-err {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fca5a5;
+      }
+    }
+
+    .gate-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+
+      button {
+        padding: 10px 14px;
+        border: none;
+        border-radius: 10px;
+        font-size: 12.5px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.15s ease;
+
+        &amp;:disabled {
+          opacity: 0.45;
+          cursor: not-allowed;
+        }
+      }
+
+      .btn-gate-entry {
+        background: #059669;
+        color: #ffffff;
+      }
+
+      .btn-gate-exit {
+        background: #0284c7;
+        color: #ffffff;
+      }
+    }
+
+    .gate-hint {
+      display: block;
+      margin-top: 8px;
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
+    }
+  }
+
+  .gate-readonly-note {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 11.5px;
+    text-align: center;
+    margin-bottom: 20px;
   }
 
   .verify-actions {
@@ -281,7 +436,6 @@
   } catch (pe) {}
   data.portalPrefix = '/' + portalSuffix;
 
-  // 1. Auto-discover the exact Home Page ID in this ServiceNow instance
   function getHomePageId() {
     var grP = new GlideRecord('sp_page');
     if (grP.get('id', 'home_page')) return 'home_page';
@@ -290,30 +444,185 @@
   }
   data.homeUrl = data.portalPrefix + '?id=' + getHomePageId();
 
-  // Helper to dynamically find the exact table name in the instance
   function resolveTableName(candidates, keyword) {
     for (var i = 0; i < candidates.length; i++) {
       var testGr = new GlideRecord(candidates[i]);
-      if (testGr.isValid()) {
-        return candidates[i];
-      }
+      if (testGr.isValid()) return candidates[i];
     }
     var grDb = new GlideRecord('sys_db_object');
     grDb.addQuery('name', 'STARTSWITH', 'x_2315281_metro_0');
     grDb.addQuery('name', 'CONTAINS', keyword);
     grDb.query();
-    if (grDb.next()) {
-      return grDb.getValue('name');
-    }
+    if (grDb.next()) return grDb.getValue('name');
     return candidates[0];
+  }
+
+  function getTicketService() {
+    try {
+      return new x_2315281_metro_0.MetroTicketService();
+    } catch (e1) {
+      try {
+        return new MetroTicketService();
+      } catch (e2) {
+        return null;
+      }
+    }
+  }
+
+  function getDayDiffFromToday(travelDateStr) {
+    var todayStr = new GlideDate().getValue();
+    var cleanTravel = (travelDateStr || todayStr) + '';
+    if (cleanTravel.length > 10) cleanTravel = cleanTravel.substring(0, 10);
+    var tParts = cleanTravel.split('-');
+    var nParts = todayStr.split('-');
+    if (tParts.length !== 3 || nParts.length !== 3) return 0;
+    return Math.round((Date.UTC(parseInt(tParts[0], 10), parseInt(tParts[1], 10) - 1, parseInt(tParts[2], 10)) -
+      Date.UTC(parseInt(nParts[0], 10), parseInt(nParts[1], 10) - 1, parseInt(nParts[2], 10))) / 86400000);
+  }
+
+  function normStatusKey(val) {
+    return ((val || '') + '').toLowerCase().trim().replace(/_/g, ' ');
+  }
+
+  function buildStatusMeta(statusVal) {
+    var st = normStatusKey(statusVal);
+    if (st === 'generated') {
+      return {
+        state: 'valid',
+        is_valid: true,
+        title: 'ACTIVE / VALID TICKET PASS',
+        subtitle: 'Verified by Rapid Metro AFC Gate System • Permitted for gate entry'
+      };
+    }
+    if (st === 'return ready') {
+      return {
+        state: 'valid',
+        is_valid: true,
+        title: 'RETURN LEG READY',
+        subtitle: 'Outbound journey completed • Permitted for return gate entry'
+      };
+    }
+    if (st === 'in transit') {
+      return {
+        state: 'transit',
+        is_valid: true,
+        title: 'IN TRANSIT (CHECKED IN)',
+        subtitle: 'Passenger is inside the metro network • Scan at Exit Gate on arrival'
+      };
+    }
+    if (st === 'pending' || st === 'pending approval' || st === 'approved') {
+      return {
+        state: 'pending',
+        is_valid: false,
+        title: 'AWAITING APPROVAL / ISSUANCE',
+        subtitle: 'Bulk or high-value ticket is pending supervisor sign-off • Gate entry not yet active'
+      };
+    }
+    if (st === 'used') {
+      return {
+        state: 'invalid',
+        is_valid: false,
+        title: 'PASS ALREADY USED',
+        subtitle: 'This ticket has completed its journey and cannot be reused at turnstiles'
+      };
+    }
+    if (st === 'expired') {
+      return {
+        state: 'invalid',
+        is_valid: false,
+        title: 'EXPIRED PASS',
+        subtitle: 'Travel date has passed • This pass is no longer valid for gate access'
+      };
+    }
+    return {
+      state: 'invalid',
+      is_valid: false,
+      title: 'CANCELLED / INVALID PASS',
+      subtitle: 'This ticket has been cancelled or rejected and is invalid for gate entry'
+    };
   }
 
   var bookingTable = resolveTableName([
     'x_2315281_metro_0_metro_ticket_booking',
     'x_2315281_metro_0_ticket_booking',
     'x_2315281_metro_0_metro_ticket',
-    'x_2315281_metro_0_ticket'
+    'x_2315281_metro_0_ticket',
+    'x_metro_ticket_booking'
   ], 'ticket');
+
+  // Action: AFC Gate Entry / Exit Scan
+  if (input && input.action === 'gate_scan') {
+    data.gateResult = { success: false, message: '', status: '', scanCount: 0 };
+    var dir = (input.direction === 'exit') ? 'exit' : 'entry';
+    var scanTicketNo = (input.ticket || '').trim();
+    var scanStation = (input.station || '').trim();
+    var scanGate = (input.gateId || '').trim();
+
+    var svc = getTicketService();
+    if (svc) {
+      data.gateResult = (dir === 'entry')
+        ? svc.scanGateEntry(scanTicketNo, scanStation, scanGate)
+        : svc.scanGateExit(scanTicketNo, scanStation, scanGate);
+    } else {
+      // Inline fallback if MetroTicketService is not yet deployed
+      var grScan = new GlideRecord(bookingTable);
+      if (grScan.isValid()) {
+        grScan.addQuery('ticket_number', scanTicketNo);
+        grScan.setLimit(1);
+        grScan.query();
+        if (grScan.next()) {
+          var currSt = (grScan.getValue('status') || 'Generated') + '';
+          var tTypeScan = ((grScan.getValue('ticket_type') || 'single') + '').toLowerCase();
+          var tDateScan = grScan.getValue('travel_date') || new GlideDate().getValue();
+          var diff = getDayDiffFromToday(tDateScan);
+          var count = grScan.isValidField('scan_count') ? (parseInt(grScan.getValue('scan_count') || '0', 10) || 0) : 0;
+          var nowStr = new GlideDateTime().getDisplayValue();
+          var gateLbl = scanGate || (dir === 'entry' ? 'ENTRY-GATE-01' : 'EXIT-GATE-01');
+          var stnLbl = scanStation || (dir === 'entry' ? grScan.source_station.getDisplayValue() : grScan.destination_station.getDisplayValue()) || 'AFC Station';
+
+          if (diff < 0 && ['Cancelled', 'Rejected', 'Used', 'Expired'].indexOf(currSt) === -1) {
+            grScan.setValue('status', 'Expired');
+            grScan.update();
+            data.gateResult.message = 'Pass expired on ' + tDateScan + '. Access denied.';
+          } else if (diff > 0 && dir === 'entry') {
+            data.gateResult.message = 'Ticket is valid only on ' + tDateScan + '. Cannot check in early.';
+          } else if (dir === 'entry') {
+            if (['Generated', 'Return Ready'].indexOf(currSt) === -1 && !(tTypeScan === 'day_pass' && currSt === 'In Transit')) {
+              data.gateResult.message = 'Access denied: Ticket status is ' + currSt + '.';
+            } else {
+              var nextIn = (tTypeScan === 'day_pass') ? 'Generated' : 'In Transit';
+              count += 1;
+              grScan.setValue('status', nextIn);
+              if (grScan.isValidField('entry_time')) grScan.setValue('entry_time', nowStr);
+              if (grScan.isValidField('scan_count')) grScan.setValue('scan_count', count);
+              if (grScan.isValidField('last_station')) grScan.setValue('last_station', stnLbl);
+              if (grScan.isValidField('last_gate')) grScan.setValue('last_gate', gateLbl);
+              grScan.update();
+              try { gs.eventQueue('x_2315281_metro_0.ticket.scanned', grScan, 'entry', stnLbl + ' (' + gateLbl + ')'); } catch (ev1) {}
+              data.gateResult = { success: true, status: nextIn, scanCount: count, message: 'Check-in recorded at ' + stnLbl + ' (' + gateLbl + ').' };
+            }
+          } else {
+            if (tTypeScan !== 'day_pass' && currSt !== 'In Transit') {
+              data.gateResult.message = 'Exit denied: Ticket must be In Transit before exiting (current: ' + currSt + ').';
+            } else {
+              count += 1;
+              var nextOut = (tTypeScan === 'day_pass') ? 'Generated' : ((tTypeScan === 'return' && count < 4) ? 'Return Ready' : 'Used');
+              grScan.setValue('status', nextOut);
+              if (grScan.isValidField('exit_time')) grScan.setValue('exit_time', nowStr);
+              if (grScan.isValidField('scan_count')) grScan.setValue('scan_count', count);
+              if (grScan.isValidField('last_station')) grScan.setValue('last_station', stnLbl);
+              if (grScan.isValidField('last_gate')) grScan.setValue('last_gate', gateLbl);
+              grScan.update();
+              try { gs.eventQueue('x_2315281_metro_0.ticket.scanned', grScan, 'exit', stnLbl + ' (' + gateLbl + ')'); } catch (ev2) {}
+              data.gateResult = { success: true, status: nextOut, scanCount: count, message: 'Exit recorded at ' + stnLbl + '. Status updated to ' + nextOut + '.' };
+            }
+          }
+        } else {
+          data.gateResult.message = 'Ticket not found in database.';
+        }
+      }
+    }
+  }
 
   var ticketNo = $sp.getParameter('ticket') || (input && input.ticket);
 
@@ -328,18 +637,32 @@
 
         if (gr.next()) {
           var statusVal = gr.getValue('status') || 'Generated';
+          var meta = buildStatusMeta(statusVal);
           var srcName = gr.source_station ? gr.source_station.getDisplayValue() : ($sp.getParameter('src') || 'Central Station');
           var dstName = gr.destination_station ? gr.destination_station.getDisplayValue() : ($sp.getParameter('dst') || 'City Park');
           var reqName = gr.requester ? gr.requester.getDisplayValue() : ($sp.getParameter('user') || 'Registered Commuter');
           var tDate = gr.getValue('travel_date') || ($sp.getParameter('date') || '');
-          var tType = gr.getValue('ticket_type') || ($sp.getParameter('type') || 'Single Journey');
+          var tType = gr.getValue('ticket_type') || ($sp.getParameter('type') || 'single');
           var pax = gr.getValue('passengers') || ($sp.getParameter('pax') || '1');
           var fare = gr.getValue('total_fare') || ($sp.getParameter('fare') || '30');
+
+          var scanCountVal = gr.isValidField('scan_count') ? (parseInt(gr.getValue('scan_count') || '0', 10) || 0) : 0;
+          var entryTimeVal = gr.isValidField('entry_time') ? (gr.getValue('entry_time') || '') : '';
+          var exitTimeVal = gr.isValidField('exit_time') ? (gr.getValue('exit_time') || '') : '';
+          var lastStationVal = gr.isValidField('last_station') ? (gr.getValue('last_station') || '') : '';
+          var lastGateVal = gr.isValidField('last_gate') ? (gr.getValue('last_gate') || '') : '';
+
+          var stKey = normStatusKey(statusVal);
+          var canEntry = (stKey === 'generated' || stKey === 'return ready');
+          var canExit = (stKey === 'in transit' || (stKey === 'generated' && (tType + '').toLowerCase() === 'day_pass'));
 
           data.ticket = {
             ticket_number: gr.getValue('ticket_number') || ticketNo,
             status: statusVal,
-            is_valid: (statusVal === 'Generated'),
+            status_state: meta.state,
+            status_title: meta.title,
+            status_subtitle: meta.subtitle,
+            is_valid: meta.is_valid,
             source: srcName,
             destination: dstName,
             travel_date: tDate,
@@ -348,7 +671,15 @@
             total_fare: fare,
             requester_name: reqName,
             payment_mode: gr.getValue('payment_mode') || 'Online',
-            sys_id: gr.getUniqueValue()
+            sys_id: gr.getUniqueValue(),
+            db_backed: true,
+            scan_count: scanCountVal,
+            entry_time: entryTimeVal,
+            exit_time: exitTimeVal,
+            last_station: lastStationVal,
+            last_gate: lastGateVal,
+            can_check_in: canEntry,
+            can_check_out: canExit
           };
         }
       }
@@ -356,25 +687,37 @@
       // Table query error or restricted guest access
     }
 
-    // 2. Resilient Fallback for Public Google Scanner on Any Unauthenticated Device
+    // Resilient Fallback for Public Google Scanner on Any Unauthenticated Device
     if (!data.ticket && ticketNo) {
       var paramSrc = $sp.getParameter('src');
       var paramDst = $sp.getParameter('dst');
 
       if (paramSrc || paramDst) {
+        var fbMeta = buildStatusMeta('Generated');
         data.ticket = {
           ticket_number: ticketNo,
           status: 'Generated',
+          status_state: fbMeta.state,
+          status_title: fbMeta.title,
+          status_subtitle: fbMeta.subtitle,
           is_valid: true,
           source: paramSrc || 'Central Station',
           destination: paramDst || 'City Park',
           travel_date: $sp.getParameter('date') || new GlideDate().getValue(),
-          ticket_type: $sp.getParameter('type') || 'Single Journey',
+          ticket_type: $sp.getParameter('type') || 'single',
           passengers: $sp.getParameter('pax') || '1',
           total_fare: $sp.getParameter('fare') || '30',
           requester_name: $sp.getParameter('user') || 'Verified Commuter',
           payment_mode: 'Verified',
-          sys_id: ''
+          sys_id: '',
+          db_backed: false,
+          scan_count: 0,
+          entry_time: '',
+          exit_time: '',
+          last_station: '',
+          last_gate: '',
+          can_check_in: false,
+          can_check_out: false
         };
         data.notFound = false;
       } else {
@@ -382,7 +725,6 @@
       }
     }
   } else {
-    // When accessed directly without a ticket parameter, show interactive search instead of error
     data.showSearch = true;
     data.notFound = false;
     data.recentTickets = [];
@@ -411,14 +753,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-24 10:16:05</sys_created_on>
         <sys_id>cdab02b0c3b49310540bbefdd401318b</sys_id>
-        <sys_mod_count>7</sys_mod_count>
+        <sys_mod_count>9</sys_mod_count>
         <sys_name>Metro Ticket Verification</sys_name>
         <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
         <sys_policy/>
         <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
         <sys_update_name>sp_widget_cdab02b0c3b49310540bbefdd401318b</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-15 04:43:05</sys_updated_on>
+        <sys_updated_on>2026-12-21 06:20:28</sys_updated_on>
         <template><![CDATA[<div class="metro-verify-wrapper">
 
   <div class="verify-card-container">
@@ -445,19 +787,23 @@
     <div class="verify-body" ng-if="data.ticket && !data.notFound">
 
       <!-- Status Indicator -->
-      <div class="status-banner" ng-class="{'status-valid': data.ticket.is_valid, 'status-invalid': !data.ticket.is_valid}">
+      <div class="status-banner" ng-class="{'status-valid': data.ticket.status_state === 'valid', 'status-transit': data.ticket.status_state === 'transit', 'status-pending': data.ticket.status_state === 'pending', 'status-invalid': data.ticket.status_state === 'invalid'}">
         <div class="status-icon-circle">
-          <svg ng-if="data.ticket.is_valid" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#059669" stroke-width="3">
+          <svg ng-if="data.ticket.status_state === 'valid' || data.ticket.status_state === 'transit'" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
-          <svg ng-if="!data.ticket.is_valid" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#dc2626" stroke-width="3">
+          <svg ng-if="data.ticket.status_state === 'pending'" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.8">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15 15"></polyline>
+          </svg>
+          <svg ng-if="data.ticket.status_state === 'invalid'" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </div>
         <div class="status-text-block">
-          <h2>{{data.ticket.is_valid ? 'ACTIVE / VALID TICKET PASS' : 'CANCELLED / INVALID PASS'}}</h2>
-          <p>{{data.ticket.is_valid ? 'Verified by Rapid Metro AFC Gate System • Permitted for entry' : 'This ticket has been cancelled and is invalid for gate entry'}}</p>
+          <h2>{{data.ticket.status_title}}</h2>
+          <p>{{data.ticket.status_subtitle}}</p>
         </div>
       </div>
 
@@ -510,13 +856,60 @@
       <!-- Security Timestamp & Gate Info -->
       <div class="verify-meta-card">
         <div class="meta-row">
+          <span>Pass Status:</span>
+          <strong>{{data.ticket.status}}</strong>
+        </div>
+        <div class="meta-row">
           <span>Verification Timestamp:</span>
           <strong>{{data.verifiedTime}}</strong>
         </div>
         <div class="meta-row">
-          <span>AFC Gate Status:</span>
-          <strong class="text-emerald">Automatic Turnstile Scan Ready</strong>
+          <span>Total Gate Scans:</span>
+          <strong>{{data.ticket.scan_count || 0}}</strong>
         </div>
+        <div class="meta-row" ng-if="data.ticket.entry_time">
+          <span>Last Entry Check-In:</span>
+          <strong>{{data.ticket.entry_time}}</strong>
+        </div>
+        <div class="meta-row" ng-if="data.ticket.exit_time">
+          <span>Last Exit Check-Out:</span>
+          <strong>{{data.ticket.exit_time}}</strong>
+        </div>
+        <div class="meta-row" ng-if="data.ticket.last_station">
+          <span>Last Gate / Station:</span>
+          <strong>{{data.ticket.last_station}} ({{data.ticket.last_gate}})</strong>
+        </div>
+      </div>
+
+      <!-- AFC Gate Check-In / Check-Out Panel (DB-backed records only) -->
+      <div class="gate-control-panel" ng-if="data.ticket.db_backed">
+        <div class="gate-panel-header">
+          <strong>AFC Gate Check-In / Check-Out</strong>
+          <input type="text" class="gate-id-input" ng-model="c.gateId" placeholder="GATE-01" aria-label="Gate ID" />
+        </div>
+
+        <div class="gate-scan-alert" ng-if="c.scanAlert" ng-class="{'alert-ok': c.scanAlertType === 'success', 'alert-err': c.scanAlertType === 'error'}">
+          {{c.scanAlert}}
+        </div>
+
+        <div class="gate-btn-row">
+          <button type="button" class="btn-gate-entry" ng-click="c.triggerGateScan('entry')" ng-disabled="!data.ticket.can_check_in || c.isScanning">
+            Check In (Entry Gate)
+          </button>
+          <button type="button" class="btn-gate-exit" ng-click="c.triggerGateScan('exit')" ng-disabled="!data.ticket.can_check_out || c.isScanning">
+            Check Out (Exit Gate)
+          </button>
+        </div>
+        <small class="gate-hint" ng-if="data.ticket.ticket_type === 'day_pass'">
+          Day Pass supports unlimited check-ins and check-outs on {{data.ticket.travel_date}}.
+        </small>
+        <small class="gate-hint" ng-if="data.ticket.ticket_type === 'return'">
+          Return Pass tracks 2 complete legs (Outbound &rarr; Return Ready &rarr; Used).
+        </small>
+      </div>
+
+      <div class="gate-readonly-note" ng-if="!data.ticket.db_backed">
+        Displaying offline/public pass snapshot. Gate check-in/out actions require database access.
       </div>
 
       <!-- Action Buttons -->

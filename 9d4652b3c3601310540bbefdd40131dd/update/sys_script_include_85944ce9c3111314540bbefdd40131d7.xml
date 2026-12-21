@@ -1,0 +1,590 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_2315281_metro_0.MetroTicketService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>MetroTicketService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[/**
+ * Script Include: MetroTicketService
+ * Application Scope: x_2315281_metro_0 (or global)
+ * Client Callable: false (use from Server Scripts, Business Rules, Flow Designer, Scheduled Jobs)
+ *
+ * Unified Core Transit & Automation service providing:
+ * 1. Dynamic table resolution (x_2315281_metro_0_* and x_metro_*)
+ * 2. Canonical verification URL & QR URL generation (only issued once approved)
+ * 3. Approval activation (Pending/Pending Approval/Approved -> Generated + QR + Event)
+ * 4. Unified tiered cancellation & refund engine (prevents double-refunds & enforces rules)
+ * 5. AFC gate check-in / check-out tracking (Single, Return 2-leg, Day Pass unlimited)
+ * 6. Nightly auto-expiry for past-date unused tickets
+ */
+
+var MetroTicketService = Class.create();
+MetroTicketService.prototype = {
+    initialize: function() {
+        this.bookingTable = this.resolveTableName([
+            'x_2315281_metro_0_metro_ticket_booking',
+            'x_2315281_metro_0_ticket_booking',
+            'x_2315281_metro_0_metro_ticket',
+            'x_2315281_metro_0_ticket',
+            'x_metro_ticket_booking'
+        ], 'ticket');
+
+        this.stationTable = this.resolveTableName([
+            'x_2315281_metro_0_metro_station',
+            'x_2315281_metro_0_station',
+            'x_metro_station'
+        ], 'station');
+
+        this.fareRuleTable = this.resolveTableName([
+            'x_2315281_metro_0_metro_fare_rule',
+            'x_2315281_metro_0_fare_rule',
+            'x_metro_fare_rule'
+        ], 'fare');
+    },
+
+    /**
+     * Dynamically resolve exact table name for scoped or global deployments.
+     */
+    resolveTableName: function(candidates, keyword) {
+        for (var i = 0; i < candidates.length; i++) {
+            var testGr = new GlideRecord(candidates[i]);
+            if (testGr.isValid()) {
+                return candidates[i];
+            }
+        }
+        try {
+            var grDb = new GlideRecord('sys_db_object');
+            grDb.addQuery('name', 'STARTSWITH', 'x_2315281_metro_0');
+            grDb.addQuery('name', 'CONTAINS', keyword);
+            grDb.setLimit(1);
+            grDb.query();
+            if (grDb.next()) {
+                return grDb.getValue('name');
+            }
+        } catch (e) {}
+        return candidates[0];
+    },
+
+    /**
+     * Safely set a field value only if the field exists on the table dictionary.
+     */
+    safeSet: function(gr, fieldName, value) {
+        if (gr && gr.isValidField(fieldName)) {
+            gr.setValue(fieldName, value);
+        }
+    },
+
+    /**
+     * Safely read a field value or return a fallback if missing/empty.
+     */
+    safeGet: function(gr, fieldName, fallback) {
+        if (gr && gr.isValidField(fieldName)) {
+            var val = gr.getValue(fieldName);
+            if (val !== null && val !== undefined && val !== '') {
+                return val;
+            }
+        }
+        return fallback;
+    },
+
+    /**
+     * Normalize today's date string (YYYY-MM-DD) and compute day difference (travelDate - today).
+     */
+    getDayDiffFromToday: function(travelDateStr) {
+        var todayStr = new GlideDate().getValue();
+        var cleanTravel = (travelDateStr || todayStr) + '';
+        if (cleanTravel.length > 10) cleanTravel = cleanTravel.substring(0, 10);
+
+        var tParts = cleanTravel.split('-');
+        var nParts = todayStr.split('-');
+        if (tParts.length !== 3 || nParts.length !== 3) return 0;
+
+        var travelUtc = Date.UTC(parseInt(tParts[0], 10), parseInt(tParts[1], 10) - 1, parseInt(tParts[2], 10));
+        var todayUtc = Date.UTC(parseInt(nParts[0], 10), parseInt(nParts[1], 10) - 1, parseInt(nParts[2], 10));
+        return Math.round((travelUtc - todayUtc) / 86400000);
+    },
+
+    /**
+     * Build canonical Universal HTTPS Verification URL + QuickChart QR Code URL.
+     */
+    buildPassUrls: function(passInfo, portalSuffix) {
+        var suffix = portalSuffix || 'metro';
+        var instanceUrl = gs.getProperty('glide.servlet.uri', 'https://dev482978.service-now.com/');
+        if (instanceUrl.slice(-1) !== '/') instanceUrl += '/';
+
+        var ticketNo = passInfo.ticket_number || 'METRO-PASS';
+        var srcName = passInfo.source_name || 'Central Station';
+        var dstName = passInfo.destination_name || 'City Park';
+        var travelDate = passInfo.travel_date || new GlideDate().getValue();
+        var fare = passInfo.total_fare || '0';
+        var pax = passInfo.passengers || '1';
+        var tType = passInfo.ticket_type || 'single';
+        var userName = passInfo.requester_name || 'Commuter';
+
+        var verifyUrl = instanceUrl + suffix + '?id=metro_verify' +
+            '&ticket=' + encodeURIComponent(ticketNo) +
+            '&src=' + encodeURIComponent(srcName) +
+            '&dst=' + encodeURIComponent(dstName) +
+            '&date=' + encodeURIComponent(travelDate) +
+            '&fare=' + encodeURIComponent(fare) +
+            '&pax=' + encodeURIComponent(pax) +
+            '&type=' + encodeURIComponent(tType) +
+            '&user=' + encodeURIComponent(userName);
+
+        var qrPayload = 'TICKET:' + ticketNo + '|SRC:' + srcName + '|DST:' + dstName +
+            '|DATE:' + travelDate + '|TYPE:' + tType + '|PAX:' + pax;
+        var qrUrl = 'https://quickchart.io/qr?size=260&text=' + encodeURIComponent(verifyUrl);
+
+        return {
+            verifyUrl: verifyUrl,
+            qrUrl: qrUrl,
+            qrPayload: qrPayload
+        };
+    },
+
+    /**
+     * Determine tiered refund quote for a ticket record without mutating it.
+     * Policy:
+     * - Pending / Pending Approval (unissued): 100% refund
+     * - Cancelled / Used / In Transit / Expired / Rejected: Not cancellable
+     * - Past travel date: Not cancellable
+     * - >= 2 days before travel: 90% refund (10% fee)
+     * - 1 day before travel: 85% refund (15% fee)
+     * - On travel date (0 days): 75% refund (25% fee)
+     */
+    _normStatus: function(status) {
+        return ((status || '') + '').toLowerCase().trim().replace(/_/g, ' ');
+    },
+
+    getRefundQuote: function(gr) {
+        var status = (gr.getValue('status') || '') + '';
+        var statusKey = this._normStatus(status);
+        var totalFare = parseFloat(gr.getValue('total_fare') || '0');
+        if (isNaN(totalFare) || totalFare < 0) totalFare = 0;
+
+        var nonCancellable = ['cancelled', 'expired', 'used', 'in transit', 'rejected'];
+        if (nonCancellable.indexOf(statusKey) !== -1) {
+            return {
+                eligible: false,
+                reason: 'Tickets with status "' + status + '" cannot be cancelled.',
+                refundPercentage: 0,
+                refundPctLabel: 0,
+                refundAmount: 0,
+                cancellationFee: 0,
+                totalFare: totalFare,
+                daysUntilTravel: 0
+            };
+        }
+
+        var travelDateStr = gr.getValue('travel_date') || new GlideDate().getValue();
+        var daysUntil = this.getDayDiffFromToday(travelDateStr);
+
+        if (daysUntil < 0) {
+            return {
+                eligible: false,
+                reason: 'Travel date (' + travelDateStr + ') has passed. Ticket is no longer eligible for cancellation.',
+                refundPercentage: 0,
+                refundPctLabel: 0,
+                refundAmount: 0,
+                cancellationFee: 0,
+                totalFare: totalFare,
+                daysUntilTravel: daysUntil
+            };
+        }
+
+        var refundPct = 0.75;
+        if (statusKey === 'pending' || statusKey === 'pending approval' || statusKey === 'approved') {
+            refundPct = 1.0;
+        } else if (daysUntil >= 2) {
+            refundPct = 0.90;
+        } else if (daysUntil === 1) {
+            refundPct = 0.85;
+        } else {
+            refundPct = 0.75;
+        }
+
+        var refundAmount = Math.round(totalFare * refundPct);
+        var fee = Math.max(0, Math.round(totalFare - refundAmount));
+
+        return {
+            eligible: true,
+            reason: '',
+            refundPercentage: refundPct,
+            refundPctLabel: Math.round(refundPct * 100),
+            refundAmount: refundAmount,
+            cancellationFee: fee,
+            totalFare: totalFare,
+            daysUntilTravel: daysUntil
+        };
+    },
+
+    /**
+     * Cancel a ticket with ownership checks, status guards, tiered refund, and event firing.
+     */
+    cancelTicket: function(ticketSysId, cancellationReason, actorSysId, allowAdminOverride) {
+        var result = {
+            success: false,
+            message: '',
+            ticketNumber: '',
+            refundAmount: 0,
+            cancellationFee: 0,
+            refundPctLabel: 0
+        };
+
+        if (!ticketSysId) {
+            result.message = 'Invalid Ticket ID.';
+            return result;
+        }
+
+        var gr = new GlideRecord(this.bookingTable);
+        if (!gr.isValid() || !gr.get(ticketSysId)) {
+            result.message = 'Ticket record not found.';
+            return result;
+        }
+
+        var requesterId = gr.getValue('requester') || '';
+        var effectiveActor = actorSysId || gs.getUserID();
+        var isAdmin = allowAdminOverride && (gs.hasRole('admin') || gs.hasRole('x_2315281_metro_0.admin'));
+
+        if (requesterId && effectiveActor && requesterId !== effectiveActor && !isAdmin) {
+            result.message = 'Unauthorized: You can only cancel your own tickets.';
+            return result;
+        }
+
+        var quote = this.getRefundQuote(gr);
+        if (!quote.eligible) {
+            result.message = quote.reason;
+            return result;
+        }
+
+        var ticketNo = gr.getValue('ticket_number') || '';
+        gr.setValue('status', 'Cancelled');
+        this.safeSet(gr, 'refund_amount', quote.refundAmount);
+        this.safeSet(gr, 'cancellation_fee', quote.cancellationFee);
+        this.safeSet(gr, 'cancellation_reason', cancellationReason || 'Cancelled via Portal');
+        this.safeSet(gr, 'cancelled_on', new GlideDateTime().getDisplayValue());
+        gr.update();
+
+        try {
+            gs.eventQueue('x_2315281_metro_0.ticket.cancelled', gr, requesterId, quote.refundAmount.toString());
+        } catch (evErr) {}
+
+        result.success = true;
+        result.ticketNumber = ticketNo;
+        result.refundAmount = quote.refundAmount;
+        result.cancellationFee = quote.cancellationFee;
+        result.refundPctLabel = quote.refundPctLabel;
+        result.message = 'Ticket #' + ticketNo + ' cancelled! ' + quote.refundPctLabel +
+            '% refund of ₹' + quote.refundAmount + ' initiated' +
+            (quote.cancellationFee > 0 ? ' (cancellation fee: ₹' + quote.cancellationFee + ').' : '.');
+        return result;
+    },
+
+    /**
+     * Activate an approved booking: issue QR pass URLs, transition to 'Generated', and fire email event.
+     */
+    approveAndIssuePass: function(ticketSysId, portalSuffix, approverNote) {
+        var result = {
+            success: false,
+            message: '',
+            ticketNumber: '',
+            qrUrl: '',
+            verifyUrl: ''
+        };
+
+        var gr = new GlideRecord(this.bookingTable);
+        if (!gr.isValid() || !gr.get(ticketSysId)) {
+            result.message = 'Ticket record not found.';
+            return result;
+        }
+
+        var status = (gr.getValue('status') || '') + '';
+        var statusKey = this._normStatus(status);
+        if (['pending', 'pending approval', 'approved'].indexOf(statusKey) === -1) {
+            result.message = 'Ticket #' + gr.getValue('ticket_number') + ' is in status "' + status + '" and cannot be issued again.';
+            return result;
+        }
+
+        var ticketNo = gr.getValue('ticket_number') || '';
+        var urls = this.buildPassUrls({
+            ticket_number: ticketNo,
+            source_name: gr.source_station ? gr.source_station.getDisplayValue() : 'Central Station',
+            destination_name: gr.destination_station ? gr.destination_station.getDisplayValue() : 'City Park',
+            travel_date: gr.getValue('travel_date') || new GlideDate().getValue(),
+            total_fare: gr.getValue('total_fare') || '0',
+            passengers: gr.getValue('passengers') || '1',
+            ticket_type: gr.getValue('ticket_type') || 'single',
+            requester_name: gr.requester ? gr.requester.getDisplayValue() : 'Commuter'
+        }, portalSuffix || 'metro');
+
+        gr.setValue('status', 'Generated');
+        this.safeSet(gr, 'qr_code_url', urls.qrUrl);
+        this.safeSet(gr, 'qr_code_data', urls.qrPayload);
+        if (approverNote) {
+            this.safeSet(gr, 'approval_comments', approverNote);
+        }
+        gr.update();
+
+        try {
+            gs.eventQueue('x_2315281_metro_0.ticket.generated', gr, gr.getValue('requester'), ticketNo);
+        } catch (evErr) {}
+
+        result.success = true;
+        result.ticketNumber = ticketNo;
+        result.qrUrl = urls.qrUrl;
+        result.verifyUrl = urls.verifyUrl;
+        result.message = 'Ticket #' + ticketNo + ' approved and live QR pass issued.';
+        return result;
+    },
+
+    /**
+     * AFC Gate Entry Scan (Check-In).
+     * Supports single-use ('single'), 2-leg ('return'), and unlimited same-day ('day_pass').
+     */
+    scanGateEntry: function(ticketNo, stationName, gateId) {
+        return this._processGateScan('entry', ticketNo, stationName, gateId);
+    },
+
+    /**
+     * AFC Gate Exit Scan (Check-Out).
+     * Single -> Used; Return Leg 1 -> Return Ready; Return Leg 2 -> Used; Day Pass -> stays Generated.
+     */
+    scanGateExit: function(ticketNo, stationName, gateId) {
+        return this._processGateScan('exit', ticketNo, stationName, gateId);
+    },
+
+    _processGateScan: function(direction, ticketNo, stationName, gateId) {
+        var result = {
+            success: false,
+            direction: direction,
+            status: '',
+            scanCount: 0,
+            message: '',
+            entryTime: '',
+            exitTime: '',
+            lastStation: '',
+            lastGate: ''
+        };
+
+        if (!ticketNo) {
+            result.message = 'Ticket number is required for gate scan.';
+            return result;
+        }
+
+        var gr = new GlideRecord(this.bookingTable);
+        if (!gr.isValid()) {
+            result.message = 'Booking table is not accessible.';
+            return result;
+        }
+
+        gr.addQuery('ticket_number', (ticketNo + '').trim());
+        gr.setLimit(1);
+        gr.query();
+
+        if (!gr.next()) {
+            result.message = 'Ticket #' + ticketNo + ' not found in database.';
+            return result;
+        }
+
+        var currentStatus = (gr.getValue('status') || 'Generated') + '';
+        var statusKey = this._normStatus(currentStatus);
+        var ticketType = ((gr.getValue('ticket_type') || 'single') + '').toLowerCase();
+        var travelDateStr = gr.getValue('travel_date') || new GlideDate().getValue();
+        var daysUntil = this.getDayDiffFromToday(travelDateStr);
+        var scanCount = parseInt(this.safeGet(gr, 'scan_count', '0'), 10) || 0;
+        var nowDisplay = new GlideDateTime().getDisplayValue();
+        var activeStation = (stationName || (direction === 'entry' ? gr.source_station.getDisplayValue() : gr.destination_station.getDisplayValue()) || 'AFC Station') + '';
+        var activeGate = (gateId || (direction === 'entry' ? 'ENTRY-GATE-01' : 'EXIT-GATE-01')) + '';
+
+        // Auto-block expired/past-date passes
+        if (daysUntil < 0 && ['cancelled', 'rejected', 'used', 'expired'].indexOf(statusKey) === -1) {
+            gr.setValue('status', 'Expired');
+            gr.update();
+            result.status = 'Expired';
+            result.message = 'Pass expired on ' + travelDateStr + '. Entry/exit denied.';
+            return result;
+        }
+
+        // Reject future-dated passes at physical turnstiles
+        if (daysUntil > 0 && direction === 'entry') {
+            result.status = currentStatus;
+            result.message = 'Ticket is valid only on ' + travelDateStr + '. Cannot check in early.';
+            return result;
+        }
+
+        if (direction === 'entry') {
+            if (statusKey === 'cancelled' || statusKey === 'rejected') {
+                result.status = currentStatus;
+                result.message = 'Access denied: Ticket is ' + currentStatus + '.';
+                return result;
+            }
+            if (statusKey === 'pending' || statusKey === 'pending approval' || statusKey === 'approved') {
+                result.status = currentStatus;
+                result.message = 'Access denied: Ticket is awaiting final approval and QR issuance.';
+                return result;
+            }
+            if (statusKey === 'used' || statusKey === 'expired') {
+                result.status = currentStatus;
+                result.message = 'Access denied: Ticket is already ' + currentStatus + '.';
+                return result;
+            }
+            if (statusKey === 'in transit' && ticketType !== 'day_pass') {
+                result.status = currentStatus;
+                result.message = 'Ticket is already checked in (In Transit). Please scan at an Exit gate.';
+                return result;
+            }
+
+            var nextEntryStatus = (ticketType === 'day_pass') ? 'Generated' : 'In Transit';
+            scanCount += 1;
+
+            gr.setValue('status', nextEntryStatus);
+            this.safeSet(gr, 'entry_time', nowDisplay);
+            this.safeSet(gr, 'scan_count', scanCount);
+            this.safeSet(gr, 'last_station', activeStation);
+            this.safeSet(gr, 'last_gate', activeGate);
+            gr.update();
+
+            try {
+                gs.eventQueue('x_2315281_metro_0.ticket.scanned', gr, 'entry', activeStation + ' (' + activeGate + ')');
+            } catch (evErr1) {}
+
+            result.success = true;
+            result.status = nextEntryStatus;
+            result.scanCount = scanCount;
+            result.entryTime = nowDisplay;
+            result.lastStation = activeStation;
+            result.lastGate = activeGate;
+            result.message = (ticketType === 'day_pass')
+                ? 'Day Pass check-in recorded at ' + activeStation + ' (' + activeGate + '). Unlimited rides active today.'
+                : 'Check-in approved at ' + activeStation + ' (' + activeGate + '). Status updated to In Transit.';
+            return result;
+        }
+
+        // Exit scan
+        if (ticketType === 'day_pass') {
+            if (statusKey !== 'generated' && statusKey !== 'in transit') {
+                result.status = currentStatus;
+                result.message = 'Cannot exit: Day Pass status is ' + currentStatus + '.';
+                return result;
+            }
+            scanCount += 1;
+            gr.setValue('status', 'Generated');
+            this.safeSet(gr, 'exit_time', nowDisplay);
+            this.safeSet(gr, 'scan_count', scanCount);
+            this.safeSet(gr, 'last_station', activeStation);
+            this.safeSet(gr, 'last_gate', activeGate);
+            gr.update();
+
+            try {
+                gs.eventQueue('x_2315281_metro_0.ticket.scanned', gr, 'exit', activeStation + ' (' + activeGate + ')');
+            } catch (evErr2) {}
+
+            result.success = true;
+            result.status = 'Generated';
+            result.scanCount = scanCount;
+            result.exitTime = nowDisplay;
+            result.lastStation = activeStation;
+            result.lastGate = activeGate;
+            result.message = 'Day Pass exit recorded at ' + activeStation + '. Pass remains valid for unlimited rides today.';
+            return result;
+        }
+
+        if (statusKey !== 'in transit') {
+            result.status = currentStatus;
+            result.message = 'Exit denied: Ticket must be checked in (In Transit) before exiting. Current status: ' + currentStatus + '.';
+            return result;
+        }
+
+        scanCount += 1;
+        // Return ticket allows 2 complete legs (entry+exit = 2 scans for leg 1, 4 scans for leg 2)
+        var nextExitStatus = (ticketType === 'return' && scanCount < 4) ? 'Return Ready' : 'Used';
+
+        gr.setValue('status', nextExitStatus);
+        this.safeSet(gr, 'exit_time', nowDisplay);
+        this.safeSet(gr, 'scan_count', scanCount);
+        this.safeSet(gr, 'last_station', activeStation);
+        this.safeSet(gr, 'last_gate', activeGate);
+        gr.update();
+
+        try {
+            gs.eventQueue('x_2315281_metro_0.ticket.scanned', gr, 'exit', activeStation + ' (' + activeGate + ')');
+        } catch (evErr3) {}
+
+        result.success = true;
+        result.status = nextExitStatus;
+        result.scanCount = scanCount;
+        result.exitTime = nowDisplay;
+        result.lastStation = activeStation;
+        result.lastGate = activeGate;
+        result.message = (nextExitStatus === 'Return Ready')
+            ? 'Outbound leg completed at ' + activeStation + '. Ticket is now Return Ready for your return trip.'
+            : 'Journey completed at ' + activeStation + '. Single-use pass marked as Used.';
+        return result;
+    },
+
+    /**
+     * Scheduled auto-expiry: transitions all past-date non-terminal tickets to 'Expired'.
+     */
+    expirePastTickets: function(dryRun) {
+        var summary = {
+            success: true,
+            dryRun: !!dryRun,
+            scannedCount: 0,
+            expiredCount: 0,
+            ticketNumbers: []
+        };
+
+        var gr = new GlideRecord(this.bookingTable);
+        if (!gr.isValid()) {
+            summary.success = false;
+            summary.error = 'Booking table "' + this.bookingTable + '" is invalid.';
+            return summary;
+        }
+
+        var todayStr = new GlideDate().getValue();
+        gr.addQuery('travel_date', '<', todayStr);
+        gr.addQuery('status', 'IN', 'Generated,Approved,Pending,Pending Approval,Return Ready,In Transit');
+        gr.query();
+
+        while (gr.next()) {
+            summary.scannedCount += 1;
+            var tNo = gr.getValue('ticket_number') || gr.getUniqueValue();
+            summary.ticketNumbers.push(tNo);
+
+            if (!dryRun) {
+                gr.setValue('status', 'Expired');
+                gr.update();
+                try {
+                    gs.eventQueue('x_2315281_metro_0.ticket.expired', gr, gr.getValue('requester'), tNo);
+                } catch (evErr) {}
+                summary.expiredCount += 1;
+            }
+        }
+
+        gs.info('[MetroTicketService] Auto-expiry finished. DryRun=' + !!dryRun +
+            ', Scanned=' + summary.scannedCount + ', Expired=' + summary.expiredCount);
+        return summary;
+    },
+
+    type: 'MetroTicketService'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-21 04:53:59</sys_created_on>
+        <sys_id>85944ce9c3111314540bbefdd40131d7</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>MetroTicketService</sys_name>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name>sys_script_include_85944ce9c3111314540bbefdd40131d7</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-21 06:17:52</sys_updated_on>
+    </sys_script_include>
+</record_update>

@@ -17,12 +17,18 @@
     distance: 0,
     baseFare: 0,
     totalFare: 0,
-    breakdown: ''
+    breakdown: '',
+    stationHops: 0,
+    estimatedMinutes: 0,
+    transferCount: 0,
+    interchanges: [],
+    routeSummary: ''
   };
 
   c.message = null;
   c.messageType = 'info';
   c.isBooking = false;
+  c.isPaying = false;
   c.showTicketsModal = false;
   c.showUserMenu = false; // User Profile Details & Logout Dropdown
   c.isLoggingOut = false;
@@ -93,14 +99,47 @@
     c.mobileMenuOpen = !c.mobileMenuOpen;
   };
 
-  // Ensure all loaded tickets have a guaranteed Universal Google Scanner QR code URL & payload
+  // Normalize ServiceNow choice values (handles 'Approved', 'approved', 'pending_approval', etc.)
+  c.normStatus = function(status) {
+    return ((status || '') + '').toLowerCase().trim().replace(/_/g, ' ');
+  };
+
+  c.isStatus = function(status, targets) {
+    var k = c.normStatus(status);
+    for (var i = 0; i < targets.length; i++) {
+      if (k === c.normStatus(targets[i])) return true;
+    }
+    return false;
+  };
+
+  c.formatStatus = function(status) {
+    var raw = ((status || '') + '').trim().replace(/_/g, ' ');
+    if (!raw) return 'Generated';
+    return raw.replace(/\b\w/g, function(ch) { return ch.toUpperCase(); });
+  };
+
+  // Ensure QR-eligible tickets have a live Universal Google Scanner QR code URL (never issue for Pending/Cancelled/Used/Expired)
+  c.isQrEligible = function(status) {
+    return c.isStatus(status, ['generated', 'in transit', 'return ready']);
+  };
+
   c.processTicketQRs = function() {
-    var prefix = c.data.portalPrefix || '/metro';
+    var prefix = c.data.portalPrefix || '/sp';
     if (c.data.myTickets && c.data.myTickets.length > 0) {
       angular.forEach(c.data.myTickets, function(t) {
-        var verifyPayload = t.verify_url || ('https://dev482978.service-now.com' + prefix + '?id=metro_verify&ticket=' + (t.ticket_number || 'METRO') + '&src=' + encodeURIComponent(t.source || '') + '&dst=' + encodeURIComponent(t.destination || '') + '&fare=' + (t.total_fare || '30') + '&pax=' + (t.passengers || '1') + '&date=' + (t.travel_date || ''));
+        var isEligible = c.isQrEligible(t.status_raw || t.status) || c.isQrEligible(t.status) || (t.has_qr === true);
+        var isBlocked = c.isStatus(t.status_raw || t.status, ['pending', 'pending approval', 'approved', 'cancelled', 'rejected', 'expired', 'used']);
+        if (!isEligible && isBlocked) {
+          t.qrPayload = '';
+          t.verify_url = '';
+          t.qr_code_url = '';
+          t.has_qr = false;
+          return;
+        }
+        var verifyPayload = t.verify_url || ('https://dev482978.service-now.com' + prefix + '?id=metro_verify&ticket=' + encodeURIComponent(t.ticket_number || 'METRO') + '&src=' + encodeURIComponent(t.source || '') + '&dst=' + encodeURIComponent(t.destination || '') + '&fare=' + encodeURIComponent(t.total_fare || '30') + '&pax=' + encodeURIComponent(t.passengers || '1') + '&date=' + encodeURIComponent(t.travel_date || ''));
         t.qrPayload = verifyPayload;
         t.verify_url = verifyPayload;
+        t.has_qr = true;
         if (!t.qr_code_url || t.qr_code_url === '' || t.qr_code_url === 'null' || t.qr_code_url.indexOf('metro_verify') === -1) {
           t.qr_code_url = 'https://quickchart.io/qr?size=260&text=' + encodeURIComponent(verifyPayload);
         }
@@ -139,9 +178,14 @@
         if (calc.success && calc.totalFare > 0) {
           c.fareInfo.calculated = true;
           c.fareInfo.distance = calc.distanceKm;
-          c.fareInfo.baseFare = calc.baseFare;
+          c.fareInfo.baseFare = calc.baseFare || calc.baseFarePerPassenger || 0;
           c.fareInfo.totalFare = calc.totalFare;
-          c.fareInfo.breakdown = calc.breakdown;
+          c.fareInfo.breakdown = calc.breakdown || calc.fareBreakdown || '';
+          c.fareInfo.stationHops = calc.stationHops || 0;
+          c.fareInfo.estimatedMinutes = calc.estimatedMinutes || 0;
+          c.fareInfo.transferCount = calc.transferCount || 0;
+          c.fareInfo.interchanges = calc.interchanges || [];
+          c.fareInfo.routeSummary = calc.routeSummary || '';
         } else {
           c.fareInfo.calculated = false;
           c.fareInfo.totalFare = 0;
@@ -169,7 +213,83 @@
     return 'Destination Station';
   };
 
-  // Book Ticket via Real-Time Payment Gateway (Razorpay)
+  // Dynamically load Razorpay Checkout JS SDK once
+  c.loadRazorpaySdk = function(onReady, onError) {
+    if ($window.Razorpay) {
+      onReady();
+      return;
+    }
+    var existing = $document[0].querySelector('script[data-razorpay-sdk="true"]');
+    if (existing) {
+      existing.addEventListener('load', onReady);
+      existing.addEventListener('error', onError);
+      return;
+    }
+    var script = $document[0].createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.setAttribute('data-razorpay-sdk', 'true');
+    script.onload = onReady;
+    script.onerror = onError;
+    $document[0].head.appendChild(script);
+  };
+
+  // Finalize booking on the server ONLY after verified Razorpay payment callback
+  c.finalizeBookingAfterPayment = function(bookingSnapshot, rzpResponse) {
+    c.isPaying = false;
+    c.isBooking = true;
+    c.message = 'Payment received (' + rzpResponse.razorpay_payment_id + '). Verifying & issuing your ticket...';
+    c.messageType = 'info';
+
+    c.server.get({
+      action: 'book_ticket',
+      booking: bookingSnapshot,
+      payment: {
+        razorpay_order_id: rzpResponse.razorpay_order_id,
+        razorpay_payment_id: rzpResponse.razorpay_payment_id,
+        razorpay_signature: rzpResponse.razorpay_signature
+      }
+    }).then(function(response) {
+      c.isBooking = false;
+      if (response.data && response.data.bookingResult) {
+        var res = response.data.bookingResult;
+        if (res.success) {
+          if (res.needsApproval) {
+            c.message = 'Payment verified! Ticket #' + res.ticketNumber + ' is Pending Approval (Passengers > 5 or Fare > ₹300). Payment ID: ' + (res.paymentId || rzpResponse.razorpay_payment_id);
+            c.messageType = 'info';
+          } else {
+            c.message = 'Payment verified & Ticket #' + res.ticketNumber + ' generated! Payment ID: ' + (res.paymentId || rzpResponse.razorpay_payment_id);
+            c.messageType = 'success';
+          }
+          // Reset form fields
+          c.formData.source = '';
+          c.formData.destination = '';
+          c.fareInfo.calculated = false;
+          c.fareInfo.totalFare = 0;
+          // Refresh list and display the newly generated ticket as the featured pass
+          c.ticketFilter = 'all';
+          c.ticketSearch = '';
+          c.selectedTicketId = null;
+          c.refresh(function() {
+            if (c.data.myTickets && c.data.myTickets.length > 0) {
+              c.selectedTicketId = c.data.myTickets[0].sys_id;
+            }
+            c.updateTicketView();
+            c.showTicketsModal = true;
+          });
+        } else {
+          c.message = 'Booking blocked: ' + (res.error || 'Payment verification failed.');
+          c.messageType = 'danger';
+        }
+      }
+    }).catch(function() {
+      c.isBooking = false;
+      c.message = 'Payment captured (' + rzpResponse.razorpay_payment_id + '), but a server error occurred while saving your ticket. Contact support with this Payment ID.';
+      c.messageType = 'danger';
+    });
+  };
+
+  // Start Razorpay Checkout — Ticket is NEVER booked until payment succeeds & verifies
   c.bookTicket = function() {
     c.message = null;
 
@@ -178,99 +298,108 @@
       c.messageType = 'danger';
       return;
     }
+
     if (c.formData.source === c.formData.destination) {
       c.message = 'Source and Destination cannot be the same station.';
       c.messageType = 'danger';
       return;
     }
+
     if (!c.fareInfo.calculated || c.fareInfo.totalFare <= 0) {
       c.message = 'Please calculate a valid fare before booking.';
       c.messageType = 'danger';
       return;
     }
 
-    c.isBooking = true;
-    c.server.get({
-      action: 'create_order',
-      booking: c.formData
-    }).then(function(orderResp) {
-      var ord = orderResp.data && orderResp.data.orderResult;
-      if (!ord || !ord.success) {
-        c.isBooking = false;
-        c.message = (ord && ord.error) || 'Could not start payment.';
-        c.messageType = 'danger';
-        return;
-      }
+    var bookingSnapshot = angular.copy(c.formData);
+    // Normalize AngularJS Date object to local YYYY-MM-DD so timezone offsets never shift the date back
+    if (bookingSnapshot.travelDate instanceof Date) {
+      var dObj = bookingSnapshot.travelDate;
+      var mm = (dObj.getMonth() + 1 < 10 ? '0' : '') + (dObj.getMonth() + 1);
+      var dd = (dObj.getDate() < 10 ? '0' : '') + dObj.getDate();
+      bookingSnapshot.travelDate = dObj.getFullYear() + '-' + mm + '-' + dd;
+    }
+    c.isPaying = true;
 
-      var options = {
-        key: ord.keyId,
-        amount: ord.amountPaise,
-        currency: 'INR',
-        name: 'Rapid Metro Transit',
-        description: c.getSourceStationName() + ' to ' + c.getDestStationName(),
-        order_id: ord.orderId,
-        prefill: {
-          name: c.data.userName || '',
-          email: c.data.userEmail || '',
-          contact: c.data.userPhone || ''
-        },
-        handler: function(paymentResponse) {
-          c.server.get({
-            action: 'verify_and_book',
-            booking: c.formData,
-            fare: { totalFare: ord.totalFare, distance: ord.distance },
-            order_id: paymentResponse.razorpay_order_id,
-            payment_id: paymentResponse.razorpay_payment_id
-          }).then(function(bookResp) {
-            c.isBooking = false;
-            var res = bookResp.data && bookResp.data.bookingResult;
-            if (res && res.success) {
-              c.message = 'Payment Verified! Ticket #' + res.ticketNumber + ' generated.';
-              c.messageType = 'success';
-              c.formData.source = '';
-              c.formData.destination = '';
-              c.fareInfo.calculated = false;
-              c.fareInfo.totalFare = 0;
-
-              c.ticketFilter = 'all';
-              c.ticketSearch = '';
-              c.selectedTicketId = null;
-              c.refresh(function() {
-                if (c.data.myTickets && c.data.myTickets.length > 0) {
-                  c.selectedTicketId = c.data.myTickets[0].sys_id;
-                }
-                c.updateTicketView();
-                c.showTicketsModal = true;
-              });
-            } else {
-              c.message = 'Booking failed: ' + ((res && res.error) || 'Verification error');
-              c.messageType = 'danger';
-            }
-          });
-        },
-        modal: {
-          ondismiss: function() {
-            $scope.$applyAsync(function() {
-              c.isBooking = false;
-              c.message = 'Payment was cancelled.';
-              c.messageType = 'info';
-            });
-          }
+    c.loadRazorpaySdk(function() {
+      c.server.get({
+        action: 'create_razorpay_order',
+        booking: bookingSnapshot
+      }).then(function(response) {
+        var ord = response.data && response.data.razorpayOrder;
+        if (!ord || !ord.success) {
+          c.isPaying = false;
+          c.message = (ord && ord.error) || 'Could not initialize Razorpay checkout.';
+          c.messageType = 'danger';
+          return;
         }
-      };
 
-      var rzp = new $window.Razorpay(options);
-      rzp.open();
-    }).catch(function() {
-      c.isBooking = false;
-      c.message = 'A server error occurred. Please try again.';
-      c.messageType = 'danger';
+        var options = {
+          key: ord.keyId,
+          amount: ord.amountPaise,
+          currency: ord.currency || 'INR',
+          name: 'Rapid Metro Transit',
+          description: ord.description || 'Metro Digital Ticket Pass',
+          order_id: ord.orderId,
+          prefill: {
+            name: ord.prefillName || '',
+            email: ord.prefillEmail || '',
+            contact: ord.prefillContact || ''
+          },
+          theme: {
+            color: '#059669'
+          },
+          handler: function(rzpResponse) {
+            $scope.$applyAsync(function() {
+              c.finalizeBookingAfterPayment(bookingSnapshot, rzpResponse);
+            });
+          },
+          modal: {
+            ondismiss: function() {
+              $scope.$applyAsync(function() {
+                c.isPaying = false;
+                c.message = 'Payment cancelled. No ticket was booked.';
+                c.messageType = 'warning';
+              });
+            }
+          }
+        };
+
+        try {
+          var rzp = new $window.Razorpay(options);
+          rzp.on('payment.failed', function(failResp) {
+            $scope.$applyAsync(function() {
+              c.isPaying = false;
+              var desc = (failResp && failResp.error && failResp.error.description) || 'Transaction was declined.';
+              c.message = 'Razorpay payment failed: ' + desc + ' No ticket was booked.';
+              c.messageType = 'danger';
+            });
+          });
+          rzp.open();
+        } catch (openErr) {
+          c.isPaying = false;
+          c.message = 'Could not open Razorpay popup: ' + openErr.message;
+          c.messageType = 'danger';
+        }
+      }).catch(function() {
+        c.isPaying = false;
+        c.message = 'Server error while creating Razorpay order. No ticket was booked.';
+        c.messageType = 'danger';
+      });
+    }, function() {
+      $scope.$applyAsync(function() {
+        c.isPaying = false;
+        c.message = 'Unable to load Razorpay Checkout SDK. Check your internet connection or browser blockers.';
+        c.messageType = 'danger';
+      });
     });
   };
 
-  // Cancel Ticket & Trigger 85% Refund
+  // Cancel Ticket & Trigger Tiered Refund
   c.cancelTicket = function(ticket) {
-    if (!confirm('Are you sure you want to cancel Ticket #' + ticket.ticket_number + '? An 85% refund will be credited instantly.')) {
+    var pct = ticket.refund_pct || 85;
+    var amt = ticket.estimated_refund || Math.round((parseFloat(ticket.total_fare) || 0) * (pct / 100));
+    if (!confirm('Are you sure you want to cancel Ticket #' + ticket.ticket_number + '? A ' + pct + '% refund (₹' + amt + ') will be initiated per our cancellation policy.')) {
       return;
     }
 
@@ -310,11 +439,11 @@
 
   // Filter predicate for tickets
   c.filterTicket = function(ticket) {
-    var st = (ticket.status || '').toLowerCase();
+    var st = c.normStatus(ticket.status_raw || ticket.status);
     if (c.ticketFilter === 'pending' && st !== 'pending' && st !== 'pending approval') return false;
     if (c.ticketFilter === 'approved' && st !== 'approved') return false;
-    if (c.ticketFilter === 'active' && st !== 'generated') return false;
-    if (c.ticketFilter === 'cancelled' && st !== 'cancelled' && st !== 'rejected') return false;
+    if (c.ticketFilter === 'active' && st !== 'generated' && st !== 'in transit' && st !== 'return ready') return false;
+    if (c.ticketFilter === 'cancelled' && st !== 'cancelled' && st !== 'rejected' && st !== 'expired' && st !== 'used') return false;
     if (c.ticketSearch && c.ticketSearch.trim() !== '') {
       var q = c.ticketSearch.toLowerCase();
       var tNo = (ticket.ticket_number || '').toLowerCase();
@@ -375,7 +504,8 @@
       if (callback) callback();
     });
   };
-};]]></client_script>
+};
+]]></client_script>
         <controller_as>c</controller_as>
         <css>.rapid-metro-portal {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -1090,7 +1220,48 @@
       }
     }
 
+    /* Multi-line Route &amp; ETA Summary Strip */
+    .route-summary-strip {
+      display: flex;
+      justify-content: center;
+      margin: -12px 0 18px 0;
+
+      .route-summary-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 12px;
+        font-weight: 700;
+
+        &amp;.is-transfer {
+          background: #eff6ff;
+          color: #1d4ed8;
+          border-color: #bfdbfe;
+        }
+      }
+    }
+
     /* Green Pill Action Button */
+    .rzp-trust-note {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #475569;
+      flex-wrap: wrap;
+
+      strong {
+        color: #065f46;
+      }
+    }
+
     .btn-generate-ticket {
       background: linear-gradient(135deg, #059669 0%, #047857 100%);
       color: #ffffff;
@@ -1821,6 +1992,16 @@
         justify-content: center;
         gap: 5px;
       }
+    }
+
+    .gate-scan-meta {
+      margin-top: 10px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: 11.5px;
     }
 
     .tile-cancel {
@@ -2619,6 +2800,7 @@
   ], 'station');
 
   var bookingTable = resolveTableName([
+    'x_2315281_metro_0_ticket_book',
     'x_2315281_metro_0_metro_ticket_booking',
     'x_2315281_metro_0_ticket_booking',
     'x_2315281_metro_0_metro_ticket',
@@ -2727,9 +2909,38 @@
     }
   }
 
-  // 4. Action: Calculate Dynamic Fare
-  if (input && input.action === 'calculate_fare') {
-    data.fareCalc = { success: false, distanceKm: 0, baseFare: 0, totalFare: 0, breakdown: '' };
+  // Helper to instantiate unified MetroTicketService safely
+  function getTicketService() {
+    try {
+      return new x_2315281_metro_0.MetroTicketService();
+    } catch (e1) {
+      try {
+        return new MetroTicketService();
+      } catch (e2) {
+        return null;
+      }
+    }
+  }
+
+  // Helper to instantiate RazorpayPaymentService safely
+  function getRazorpayService() {
+    try {
+      return new x_2315281_metro_0.RazorpayPaymentService();
+    } catch (e1) {
+      try {
+        return new RazorpayPaymentService();
+      } catch (e2) {
+        return null;
+      }
+    }
+  }
+
+  // Authoritative server-side fare computation (never trust client-submitted fare!)
+  function computeFareServerSide(sourceId, destId, ticketType, passengers) {
+    var paxCount = parseInt(passengers, 10) || 1;
+    if (paxCount < 1) paxCount = 1;
+    if (paxCount > 10) paxCount = 10;
+    var tType = (ticketType || 'single') + '';
 
     try {
       var calculator;
@@ -2739,166 +2950,274 @@
         calculator = new MetroFareCalculator();
       }
 
-      data.fareCalc = calculator.calculateFare(
-        input.source,
-        input.destination,
-        input.ticketType,
-        parseInt(input.passengers, 10)
-      );
-    } catch(ex) {
-      // In-line calculation fallback
-      var sSeq = 1, dSeq = 3;
-      var grS = new GlideRecord(stationTable);
-      if (grS.get(input.source)) sSeq = parseInt(grS.getValue('station_sequence') || '1', 10);
-      var grD = new GlideRecord(stationTable);
-      if (grD.get(input.destination)) dSeq = parseInt(grD.getValue('station_sequence') || '3', 10);
+      var calcRes = calculator.calculateFare(sourceId, destId, tType, paxCount);
+      if (calcRes) {
+        calcRes.baseFare = calcRes.baseFare || calcRes.baseFarePerPassenger || 0;
+        calcRes.breakdown = calcRes.breakdown || calcRes.fareBreakdown || '';
+        return calcRes;
+      }
+    } catch(ex) {}
 
-      var hops = Math.abs(dSeq - sSeq);
-      if (hops === 0) hops = 1;
-      var dist = hops * 2.5;
-      var base = (dist <= 5) ? 20 : (dist <= 12 ? 30 : (dist <= 21 ? 40 : 50));
-      if (input.ticketType === 'return') base = Math.round(base * 2 * 0.9);
-      if (input.ticketType === 'day_pass') { base = 150; dist = 0; }
-      var paxCount = parseInt(input.passengers, 10) || 1;
-      var total = base * paxCount;
+    // In-line calculation fallback with route summary & ETA
+    var sSeq = 1, dSeq = 3, sLine = 'Blue', dLine = 'Blue';
+    var grS = new GlideRecord(stationTable);
+    if (grS.get(sourceId)) {
+      sSeq = parseInt(grS.getValue('station_sequence') || '1', 10);
+      sLine = grS.getValue('metro_line') || 'Blue';
+    }
+    var grD = new GlideRecord(stationTable);
+    if (grD.get(destId)) {
+      dSeq = parseInt(grD.getValue('station_sequence') || '3', 10);
+      dLine = grD.getValue('metro_line') || 'Blue';
+    }
 
-      data.fareCalc = {
+    var hops = Math.abs(dSeq - sSeq);
+    if (hops === 0) hops = 1;
+    var crossLine = (sLine !== dLine && sLine && dLine);
+    var dist = Math.round(((hops * 2.5) + (crossLine ? 3.0 : 0)) * 10) / 10;
+    var eta = (hops * 3) + (crossLine ? 6 : 0);
+    var base = (dist <= 5) ? 20 : (dist <= 12 ? 30 : (dist <= 21 ? 40 : (dist <= 32 ? 50 : 60)));
+    if (tType === 'return') base = Math.round(base * 2 * 0.9);
+    if (tType === 'day_pass') { base = 150; dist = 0; eta = 0; }
+    var total = base * paxCount;
+
+    var summary = (tType === 'day_pass')
+      ? 'Unlimited rides across all Metro lines for the selected day'
+      : (crossLine
+        ? (sLine + ' -> ' + dLine + ' via Interchange (' + hops + ' stops, ~' + eta + ' min)')
+        : ('Direct on ' + sLine + ' Line (' + hops + ' stop' + (hops === 1 ? '' : 's') + ', ~' + eta + ' min)'));
+
+    return {
+      success: true,
+      distanceKm: dist,
+      baseFare: base,
+      totalFare: total,
+      breakdown: paxCount + ' Passenger(s) x ₹' + base + ' = ₹' + total,
+      stationHops: hops,
+      estimatedMinutes: eta,
+      transferCount: crossLine ? 1 : 0,
+      interchanges: crossLine ? [{ station: 'Central Interchange', fromLine: sLine, toLine: dLine }] : [],
+      routeSummary: summary,
+      path: []
+    };
+  }
+
+  var rzpInitSvc = getRazorpayService();
+  data.razorpayConfigured = rzpInitSvc ? rzpInitSvc.isConfigured().configured : false;
+
+  // Helper to compute day difference (travelDate - today) in whole days
+  function getDayDiffFromToday(travelDateStr) {
+    var todayStr = new GlideDate().getValue();
+    var cleanTravel = (travelDateStr || todayStr) + '';
+    if (cleanTravel.length > 10) cleanTravel = cleanTravel.substring(0, 10);
+    var tParts = cleanTravel.split('-');
+    var nParts = todayStr.split('-');
+    if (tParts.length !== 3 || nParts.length !== 3) return 0;
+    var travelUtc = Date.UTC(parseInt(tParts[0], 10), parseInt(tParts[1], 10) - 1, parseInt(tParts[2], 10));
+    var todayUtc = Date.UTC(parseInt(nParts[0], 10), parseInt(nParts[1], 10) - 1, parseInt(nParts[2], 10));
+    return Math.round((travelUtc - todayUtc) / 86400000);
+  }
+
+  // Normalize status keys so 'Approved', 'approved', 'pending_approval', etc. all match reliably
+  function normStatusKey(status) {
+    return ((status || '') + '').toLowerCase().trim().replace(/_/g, ' ');
+  }
+
+  // Compute tiered refund quote (used for UI preview & inline fallback)
+  function computeRefundQuote(status, totalFareVal, travelDateStr) {
+    var st = normStatusKey(status);
+    var blocked = ['cancelled', 'expired', 'used', 'in transit', 'rejected'];
+    if (blocked.indexOf(st) !== -1) {
+      return { eligible: false, pct: 0, amount: 0, fee: 0, reason: 'Tickets with status "' + status + '" cannot be cancelled.' };
+    }
+    var daysUntil = getDayDiffFromToday(travelDateStr);
+    if (daysUntil < 0) {
+      return { eligible: false, pct: 0, amount: 0, fee: 0, reason: 'Travel date (' + travelDateStr + ') has passed.' };
+    }
+    var pct = 0.75;
+    if (st === 'pending' || st === 'pending approval' || st === 'approved') pct = 1.0;
+    else if (daysUntil >= 2) pct = 0.90;
+    else if (daysUntil === 1) pct = 0.85;
+    var refundAmt = Math.round(totalFareVal * pct);
+    var feeAmt = Math.max(0, Math.round(totalFareVal - refundAmt));
+    return { eligible: true, pct: Math.round(pct * 100), amount: refundAmt, fee: feeAmt, reason: '' };
+  }
+
+  // Helper to check if a status should display a live scannable QR code
+  function isQrEligibleStatus(status) {
+    var st = normStatusKey(status);
+    return (st === 'generated' || st === 'in transit' || st === 'return ready');
+  }
+
+  // 4. Action: Calculate Dynamic Fare + Route & ETA
+  if (input && input.action === 'calculate_fare') {
+    data.fareCalc = computeFareServerSide(
+      input.source,
+      input.destination,
+      input.ticketType,
+      parseInt(input.passengers, 10)
+    );
+    return;
+  }
+
+  // 4b. Action: Create Razorpay Order BEFORE Booking (server-computed amount only)
+  if (input && input.action === 'create_razorpay_order') {
+    data.razorpayOrder = { success: false, error: '' };
+
+    try {
+      var ordBk = input.booking || {};
+      if (!ordBk.source || !ordBk.destination) {
+        data.razorpayOrder.error = 'Source and Destination stations are required.';
+        return;
+      }
+      if (ordBk.source === ordBk.destination) {
+        data.razorpayOrder.error = 'Source and Destination cannot be the same.';
+        return;
+      }
+
+      var ordPax = parseInt(ordBk.passengers || '1', 10) || 1;
+      if (ordPax < 1 || ordPax > 10) {
+        data.razorpayOrder.error = 'Number of passengers must be between 1 and 10.';
+        return;
+      }
+
+      var ordToday = new GlideDate().getValue();
+      var ordTravelDate = ((ordBk.travelDate || '') + '').substring(0, 10);
+      if (!ordTravelDate || ordTravelDate < ordToday) {
+        data.razorpayOrder.error = 'Travel date cannot be in the past.';
+        return;
+      }
+
+      var serverFare = computeFareServerSide(ordBk.source, ordBk.destination, ordBk.ticketType, ordPax);
+      if (!serverFare || !serverFare.success || !(serverFare.totalFare > 0)) {
+        data.razorpayOrder.error = (serverFare && serverFare.error) || 'Could not compute fare on server.';
+        return;
+      }
+
+      var rzpSvc = getRazorpayService();
+      if (!rzpSvc) {
+        data.razorpayOrder.error = 'RazorpayPaymentService Script Include is not installed in ServiceNow.';
+        return;
+      }
+
+      var receiptId = 'RM-' + ordToday.replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000);
+      var orderRes = rzpSvc.createOrder(serverFare.totalFare, receiptId, {
+        commuter: data.userName || 'Commuter',
+        ticket_type: ordBk.ticketType || 'single',
+        passengers: ordPax + '',
+        travel_date: ordTravelDate
+      });
+
+      if (!orderRes.success) {
+        data.razorpayOrder.error = orderRes.error || 'Could not create Razorpay order.';
+        return;
+      }
+
+      // Bind expected order, amount & booking parameters to the server session
+      session.putClientData('metro_rzp_order_id', orderRes.orderId);
+      session.putClientData('metro_rzp_amount_paise', orderRes.amountPaise + '');
+      session.putClientData('metro_rzp_source', ordBk.source + '');
+      session.putClientData('metro_rzp_dest', ordBk.destination + '');
+      session.putClientData('metro_rzp_date', ordTravelDate);
+      session.putClientData('metro_rzp_type', (ordBk.ticketType || 'single') + '');
+      session.putClientData('metro_rzp_pax', ordPax + '');
+
+      data.razorpayOrder = {
         success: true,
-        distanceKm: dist,
-        baseFare: base,
-        totalFare: total,
-        breakdown: paxCount + ' Passenger(s) x ₹' + base + ' = ₹' + total
+        keyId: orderRes.keyId,
+        orderId: orderRes.orderId,
+        amountPaise: orderRes.amountPaise,
+        amountInr: serverFare.totalFare,
+        currency: orderRes.currency || 'INR',
+        description: 'Rapid Metro ' + (ordBk.ticketType || 'single').toUpperCase() + ' (' + ordPax + ' Pax)',
+        prefillName: data.userName || '',
+        prefillEmail: data.userEmail || '',
+        prefillContact: data.userPhone || ''
       };
-    }
-    return;
-  }
-  // 4B. Action: Create Razorpay Order on Server
-  if (input && input.action === 'create_order') {
-    data.orderResult = { success: false, error: '' };
-    try {
-      var bkOrder = input.booking || {};
-      var keyId = gs.getProperty('x_2315281_metro_0.razorpay_key_id', '');
-      var keySecret = gs.getProperty('x_2315281_metro_0.razorpay_key_secret', '');
-
-      var calcRes;
-      try {
-        var calcObj;
-        try {
-          calcObj = new x_2315281_metro_0.MetroFareCalculator();
-        } catch (ce1) {
-          calcObj = new MetroFareCalculator();
-        }
-        calcRes = calcObj.calculateFare(
-          bkOrder.source, bkOrder.destination, bkOrder.ticketType, parseInt(bkOrder.passengers || '1', 10)
-        );
-      } catch (ce2) {
-        var sSeqO = 1, dSeqO = 3;
-        var grSO = new GlideRecord(stationTable);
-        if (grSO.get(bkOrder.source)) sSeqO = parseInt(grSO.getValue('station_sequence') || '1', 10);
-        var grDO = new GlideRecord(stationTable);
-        if (grDO.get(bkOrder.destination)) dSeqO = parseInt(grDO.getValue('station_sequence') || '3', 10);
-        var hopsO = Math.abs(dSeqO - sSeqO) || 1;
-        var distO = hopsO * 2.5;
-        var baseO = (distO <= 5) ? 20 : (distO <= 12 ? 30 : (distO <= 21 ? 40 : 50));
-        if (bkOrder.ticketType === 'return') baseO = Math.round(baseO * 2 * 0.9);
-        if (bkOrder.ticketType === 'day_pass') { baseO = 150; distO = 0; }
-        var paxO = parseInt(bkOrder.passengers || '1', 10) || 1;
-        calcRes = { success: true, distanceKm: distO, totalFare: baseO * paxO };
-      }
-
-      if (!calcRes || !calcRes.success || calcRes.totalFare <= 0) {
-        data.orderResult.error = 'Could not calculate valid fare.';
-        return;
-      }
-
-      var amountPaise = Math.round(calcRes.totalFare * 100);
-      var rm = new sn_ws.RESTMessageV2();
-      rm.setEndpoint('https://api.razorpay.com/v1/orders');
-      rm.setHttpMethod('POST');
-      rm.setBasicAuth(keyId, keySecret);
-      rm.setRequestHeader('Content-Type', 'application/json');
-      rm.setRequestBody(JSON.stringify({
-        amount: amountPaise,
-        currency: 'INR',
-        receipt: 'METRO-' + new Date().getTime()
-      }));
-
-      var resp = rm.execute();
-      var body = JSON.parse(resp.getBody() || '{}');
-
-      if (resp.getStatusCode() === 200 && body.id) {
-        data.orderResult = {
-          success: true,
-          orderId: body.id,
-          amountPaise: amountPaise,
-          totalFare: calcRes.totalFare,
-          distance: calcRes.distanceKm,
-          keyId: keyId
-        };
-      } else {
-        data.orderResult.error = (body.error && body.error.description) || 'Payment gateway error.';
-      }
-    } catch (e) {
-      data.orderResult.error = e.message;
+    } catch (ordErr) {
+      data.razorpayOrder.error = ordErr.message;
     }
     return;
   }
 
-  // 4C. Action: Verify Payment with Razorpay Before Issuing Ticket
-  if (input && input.action === 'verify_and_book') {
-    data.bookingResult = { success: false, ticketNumber: '', error: '' };
-    try {
-      var keyIdV = gs.getProperty('x_2315281_metro_0.razorpay_key_id', '');
-      var keySecretV = gs.getProperty('x_2315281_metro_0.razorpay_key_secret', '');
-
-      var rmVerify = new sn_ws.RESTMessageV2();
-      rmVerify.setEndpoint('https://api.razorpay.com/v1/payments/' + encodeURIComponent(input.payment_id));
-      rmVerify.setHttpMethod('GET');
-      rmVerify.setBasicAuth(keyIdV, keySecretV);
-
-      var vResp = rmVerify.execute();
-      var payData = JSON.parse(vResp.getBody() || '{}');
-
-      if (vResp.getStatusCode() !== 200 || (payData.status !== 'captured' && payData.status !== 'authorized') || payData.order_id !== input.order_id) {
-        data.bookingResult.error = 'Payment verification failed. Ticket not issued.';
-        return;
-      }
-
-      input.action = 'book_ticket';
-      input.payment_mode = (payData.method || 'Online').toUpperCase();
-      input.payment_id = payData.id;
-      input.payment_order_id = payData.order_id;
-      input.payment_status = 'Paid';
-      input.fare = {
-        totalFare: Math.round(parseFloat(payData.amount || '0') / 100),
-        distance: (input.fare && input.fare.distance) || 5
-      };
-    } catch (ve) {
-      data.bookingResult.error = ve.message;
-      return;
-    }
-  }
-
-  // 5. Action: Book Ticket & Generate QR Pass
+  // 5. Action: Book Ticket ONLY AFTER Verified Razorpay Payment
   if (input && input.action === 'book_ticket') {
     data.bookingResult = { success: false, ticketNumber: '', error: '' };
 
     try {
-      var bk = input.booking;
-      var fare = input.fare || {};
+      var bk = input.booking || {};
+      var payment = input.payment || {};
 
-      if (!bk.source || !bk.destination) {
-        data.bookingResult.error = 'Source and Destination stations are required.';
+      // Enforce mandatory Razorpay payment fields
+      var rzpOrderId = ((payment.razorpay_order_id || '') + '').trim();
+      var rzpPaymentId = ((payment.razorpay_payment_id || '') + '').trim();
+      var rzpSignature = ((payment.razorpay_signature || '') + '').trim();
+
+      if (!rzpOrderId || !rzpPaymentId || !rzpSignature) {
+        data.bookingResult.error = 'Payment is required before booking a ticket. Please complete Razorpay checkout first.';
         return;
       }
 
-      if (bk.source === bk.destination) {
-        data.bookingResult.error = 'Source and Destination cannot be the same.';
+      // Match against the session-bound order created by create_razorpay_order
+      var expectedOrderId = (session.getClientData('metro_rzp_order_id') || '') + '';
+      var expectedPaise = parseInt(session.getClientData('metro_rzp_amount_paise') || '0', 10) || 0;
+      if (!expectedOrderId || expectedOrderId !== rzpOrderId) {
+        data.bookingResult.error = 'Payment order does not match your active checkout session. Please retry payment.';
         return;
       }
 
-      var finalFare = parseFloat(fare.totalFare || '30');
-      if (isNaN(finalFare) || finalFare <= 0) finalFare = 30;
+      // Use session-bound journey fields so payload cannot be altered after paying
+      var srcId = session.getClientData('metro_rzp_source') || bk.source;
+      var dstId = session.getClientData('metro_rzp_dest') || bk.destination;
+      var tDateBook = session.getClientData('metro_rzp_date') || bk.travelDate;
+      var tTypeBook = session.getClientData('metro_rzp_type') || bk.ticketType || 'single';
+      var paxInt = parseInt(session.getClientData('metro_rzp_pax') || bk.passengers || '1', 10) || 1;
+
+      if (!srcId || !dstId || srcId === dstId) {
+        data.bookingResult.error = 'Invalid source or destination stations.';
+        return;
+      }
+
+      // Verify HMAC-SHA256 signature & Razorpay API payment status/amount
+      var paySvc = getRazorpayService();
+      if (!paySvc) {
+        data.bookingResult.error = 'RazorpayPaymentService Script Include is missing. Cannot verify payment.';
+        return;
+      }
+
+      var verifyRes = paySvc.verifyPayment(rzpOrderId, rzpPaymentId, rzpSignature, expectedPaise);
+      if (!verifyRes.verified) {
+        data.bookingResult.error = verifyRes.error || 'Payment verification failed. Ticket was not booked.';
+        return;
+      }
+
+      // Recompute authoritative fare on server
+      var bookedFareObj = computeFareServerSide(srcId, dstId, tTypeBook, paxInt);
+      var finalFare = (bookedFareObj && bookedFareObj.success && bookedFareObj.totalFare > 0)
+        ? bookedFareObj.totalFare
+        : (expectedPaise / 100);
+      var distKm = (bookedFareObj && bookedFareObj.distanceKm !== undefined) ? bookedFareObj.distanceKm : 0;
+
+      // Prevent duplicate ticket creation for the same payment ID
+      var grTicket = new GlideRecord(bookingTable);
+      if (!grTicket.isValid()) {
+        data.bookingResult.error = 'Booking table "' + bookingTable + '" is not valid.';
+        return;
+      }
+      if (grTicket.isValidField('payment_id')) {
+        var grDup = new GlideRecord(bookingTable);
+        grDup.addQuery('payment_id', rzpPaymentId);
+        grDup.setLimit(1);
+        grDup.query();
+        if (grDup.next()) {
+          data.bookingResult.success = true;
+          data.bookingResult.ticketNumber = grDup.getValue('ticket_number');
+          data.bookingResult.status = grDup.getValue('status');
+          data.bookingResult.paymentId = rzpPaymentId;
+          data.bookingResult.duplicate = true;
+          return;
+        }
+      }
 
       var rand = Math.floor(1000 + Math.random() * 9000);
       var dateCode = new GlideDate().getValue().replace(/-/g, '');
@@ -2908,77 +3227,103 @@
       var activeCommuterId = sessionSysId || gs.getUserID();
       var activeCommuterUser = sessionUserId || gs.getUserName();
 
-      // 1. Resolve human-readable station names for Universal Verification
+      // Resolve human-readable station names for Universal Verification
       var srcName = 'Central Station';
       var dstName = 'City Park';
       var grS = new GlideRecord(stationTable);
-      if (grS.get(bk.source)) {
+      if (grS.get(srcId)) {
         srcName = grS.getValue('station_name') || grS.getDisplayValue();
       }
       var grD = new GlideRecord(stationTable);
-      if (grD.get(bk.destination)) {
+      if (grD.get(dstId)) {
         dstName = grD.getValue('station_name') || grD.getDisplayValue();
       }
 
-      // 2. Build Universal HTTPS Verification URL for Google Scanner / Phone Cameras
-      var instanceUrl = gs.getProperty('glide.servlet.uri', 'https://dev482978.service-now.com/');
-      if (instanceUrl.slice(-1) !== '/') instanceUrl += '/';
-
-      var verifyUrl = instanceUrl + portalSuffix + '?id=metro_verify' +
-        '&ticket=' + encodeURIComponent(ticketNo) +
-        '&src=' + encodeURIComponent(srcName) +
-        '&dst=' + encodeURIComponent(dstName) +
-        '&date=' + encodeURIComponent(bk.travelDate) +
-        '&fare=' + encodeURIComponent(finalFare) +
-        '&pax=' + encodeURIComponent(bk.passengers || 1) +
-        '&type=' + encodeURIComponent(bk.ticketType || 'single') +
-        '&user=' + encodeURIComponent(data.userName || activeCommuterUser);
-
-      // 3. High-resolution QuickChart QR Code pointing directly to Universal Verification Link
-      var qrUrl = 'https://quickchart.io/qr?size=260&text=' + encodeURIComponent(verifyUrl);
-
-      var grTicket = new GlideRecord(bookingTable);
-      if (!grTicket.isValid()) {
-        data.bookingResult.error = 'Booking table "' + bookingTable + '" is not valid.';
-        return;
-      }
-
-      var paxInt = parseInt(bk.passengers || '1', 10) || 1;
       var needsApproval = (paxInt > 5 || finalFare > 300);
-      var ticketStatus = needsApproval ? 'Pending' : 'Generated';
+      var ticketStatus = needsApproval ? 'Pending Approval' : 'Generated';
+
+      // Issue Universal Verification URL & QR Code ONLY when auto-approved (not pending!)
+      var verifyUrl = '';
+      var qrUrl = '';
+      var qrPayload = '';
+      if (!needsApproval) {
+        var instanceUrl = gs.getProperty('glide.servlet.uri', 'https://dev482978.service-now.com/');
+        if (instanceUrl.slice(-1) !== '/') instanceUrl += '/';
+
+        verifyUrl = instanceUrl + portalSuffix + '?id=metro_verify' +
+          '&ticket=' + encodeURIComponent(ticketNo) +
+          '&src=' + encodeURIComponent(srcName) +
+          '&dst=' + encodeURIComponent(dstName) +
+          '&date=' + encodeURIComponent(tDateBook) +
+          '&fare=' + encodeURIComponent(finalFare) +
+          '&pax=' + encodeURIComponent(paxInt) +
+          '&type=' + encodeURIComponent(tTypeBook) +
+          '&user=' + encodeURIComponent(data.userName || activeCommuterUser);
+
+        qrPayload = 'TICKET:' + ticketNo + '|SRC:' + srcName + '|DST:' + dstName +
+          '|DATE:' + tDateBook + '|TYPE:' + tTypeBook + '|PAX:' + paxInt;
+        qrUrl = 'https://quickchart.io/qr?size=260&text=' + encodeURIComponent(verifyUrl);
+      }
 
       grTicket.initialize();
       grTicket.setValue('ticket_number', ticketNo);
       grTicket.setValue('requester', activeCommuterId);
-      grTicket.setValue('source_station', bk.source);
-      grTicket.setValue('destination_station', bk.destination);
-      grTicket.setValue('travel_date', bk.travelDate);
-      grTicket.setValue('ticket_type', bk.ticketType);
+      grTicket.setValue('source_station', srcId);
+      grTicket.setValue('destination_station', dstId);
+      grTicket.setValue('travel_date', tDateBook);
+      grTicket.setValue('ticket_type', tTypeBook);
       grTicket.setValue('passengers', paxInt);
-      grTicket.setValue('distance_km', fare.distance || 5);
+      grTicket.setValue('distance_km', distKm);
       grTicket.setValue('total_fare', finalFare);
       grTicket.setValue('status', ticketStatus);
-      if (input.payment_mode) {
-        grTicket.setValue('payment_mode', input.payment_mode);
+      if (grTicket.isValidField('payment_mode')) {
+        grTicket.setValue('payment_mode', verifyRes.paymentMethod || 'Razorpay');
       }
-      grTicket.setValue('qr_code_url', qrUrl);
-grTicket.setValue('qr_code_url', qrUrl);
-grTicket.setValue('payment_status', input.payment_status || 'Paid');
-if (input.payment_order_id) grTicket.setValue('payment_order_id', input.payment_order_id);
-if (input.payment_id) grTicket.setValue('payment_id', input.payment_id);
+      if (grTicket.isValidField('payment_id')) {
+        grTicket.setValue('payment_id', rzpPaymentId);
+      }
+      if (grTicket.isValidField('order_id')) {
+        grTicket.setValue('order_id', rzpOrderId);
+      }
+      if (grTicket.isValidField('payment_status')) {
+        grTicket.setValue('payment_status', verifyRes.paymentStatus || 'captured');
+      }
+      if (grTicket.isValidField('qr_code_url')) {
+        grTicket.setValue('qr_code_url', qrUrl);
+      }
+      if (grTicket.isValidField('qr_code_data')) {
+        grTicket.setValue('qr_code_data', qrPayload);
+      }
 
-var newId = grTicket.insert();
       var newId = grTicket.insert();
 
       if (newId) {
+        // Clear pending order from session once consumed
+        session.putClientData('metro_rzp_order_id', '');
+        session.putClientData('metro_rzp_amount_paise', '');
+        session.putClientData('metro_rzp_source', '');
+        session.putClientData('metro_rzp_dest', '');
+        session.putClientData('metro_rzp_date', '');
+        session.putClientData('metro_rzp_type', '');
+        session.putClientData('metro_rzp_pax', '');
+
+        try {
+          if (needsApproval) {
+            gs.eventQueue('x_2315281_metro_0.ticket.approval_needed', grTicket, activeCommuterId, ticketNo);
+          } else {
+            gs.eventQueue('x_2315281_metro_0.ticket.generated', grTicket, activeCommuterId, ticketNo);
+          }
+        } catch (evErr) {}
+
         data.bookingResult.success = true;
         data.bookingResult.ticketNumber = ticketNo;
         data.bookingResult.status = ticketStatus;
         data.bookingResult.needsApproval = needsApproval;
+        data.bookingResult.paymentId = rzpPaymentId;
         data.bookingResult.verifyUrl = verifyUrl;
         data.bookingResult.qrUrl = qrUrl;
       } else {
-        data.bookingResult.error = 'Could not save ticket record.';
+        data.bookingResult.error = 'Payment received (' + rzpPaymentId + '), but ticket record could not be saved. Contact support with this Payment ID.';
       }
     } catch(err) {
       data.bookingResult.error = err.message;
@@ -2986,29 +3331,61 @@ var newId = grTicket.insert();
     return;
   }
 
-  // 6. Action: Cancel Ticket & Process 85% Refund
+  // 6. Action: Cancel Ticket via Unified Tiered Refund Engine
   if (input && input.action === 'cancel_ticket') {
-    data.cancelResult = { success: false, message: '' };
+    data.cancelResult = { success: false, message: '', refundAmount: 0, cancellationFee: 0 };
 
+    var actorId = sessionSysId || gs.getUserID();
+    var svc = getTicketService();
+    if (svc) {
+      data.cancelResult = svc.cancelTicket(
+        input.sys_id,
+        input.reason || 'Cancelled via Portal',
+        actorId,
+        (sessionUserId !== 'guest')
+      );
+      return;
+    }
+
+    // Consistent inline fallback if MetroTicketService is unavailable
     var grCancel = new GlideRecord(bookingTable);
     if (grCancel.isValid() && grCancel.get(input.sys_id)) {
+      var ownerId = grCancel.getValue('requester') || '';
+      if (ownerId && actorId && ownerId !== actorId && !gs.hasRole('admin')) {
+        data.cancelResult.message = 'Unauthorized: You can only cancel your own tickets.';
+        return;
+      }
+      var cStatus = grCancel.getValue('status') || '';
       var totalFareVal = parseFloat(grCancel.getValue('total_fare') || '0');
-      var refundVal = Math.round(totalFareVal * 0.85);
+      var tDateStr = grCancel.getValue('travel_date') || new GlideDate().getValue();
+      var quote = computeRefundQuote(cStatus, totalFareVal, tDateStr);
+      if (!quote.eligible) {
+        data.cancelResult.message = quote.reason;
+        return;
+      }
 
       grCancel.setValue('status', 'Cancelled');
-      grCancel.setValue('refund_amount', refundVal);
-      grCancel.setValue('cancellation_reason', 'Cancelled via Portal');
+      if (grCancel.isValidField('refund_amount')) grCancel.setValue('refund_amount', quote.amount);
+      if (grCancel.isValidField('cancellation_fee')) grCancel.setValue('cancellation_fee', quote.fee);
+      if (grCancel.isValidField('cancellation_reason')) grCancel.setValue('cancellation_reason', input.reason || 'Cancelled via Portal');
+      if (grCancel.isValidField('cancelled_on')) grCancel.setValue('cancelled_on', new GlideDateTime().getDisplayValue());
       grCancel.update();
 
+      try {
+        gs.eventQueue('x_2315281_metro_0.ticket.cancelled', grCancel, ownerId, quote.amount.toString());
+      } catch (evErr2) {}
+
       data.cancelResult.success = true;
-      data.cancelResult.message = 'Ticket #' + grCancel.getValue('ticket_number') + ' cancelled! Refund of ₹' + refundVal + ' credited.';
+      data.cancelResult.refundAmount = quote.amount;
+      data.cancelResult.cancellationFee = quote.fee;
+      data.cancelResult.message = 'Ticket #' + grCancel.getValue('ticket_number') + ' cancelled! ' + quote.pct + '% refund of ₹' + quote.amount + ' credited.';
     } else {
       data.cancelResult.message = 'Ticket record not found or table invalid.';
     }
     return;
   }
 
-  // 7. Load User's Tickets with GUARANTEED NON-EMPTY UNIVERSAL QR CODES
+  // 7. Load User's Tickets (QR codes attached ONLY for approved/active passes)
   var grTickets = new GlideRecord(bookingTable);
   if (grTickets.isValid()) {
     var filterUserId = sessionSysId || gs.getUserID();
@@ -3026,30 +3403,80 @@ var newId = grTicket.insert();
 
     while (grTickets.next()) {
       var tNumber = grTickets.getValue('ticket_number') || 'METRO-PASS';
-      var tDate = grTickets.getValue('travel_date') || '2026-11-23';
+      var tDate = grTickets.getValue('travel_date') || new GlideDate().getValue();
       var tFare = grTickets.getValue('total_fare') || '30';
       var srcVal = grTickets.source_station.getDisplayValue() || 'Central Station';
       var dstVal = grTickets.destination_station.getDisplayValue() || 'City Park';
       var tType = grTickets.getValue('ticket_type') || 'single';
       var tPax = grTickets.getValue('passengers') || 1;
+      var tStatus = grTickets.getValue('status') || 'Generated';
+      var tStatusDisplay = (grTickets.getDisplayValue('status') || tStatus || 'Generated').replace(/_/g, ' ');
       var tUser = grTickets.requester ? grTickets.requester.getDisplayValue() : (data.userName || 'Commuter');
 
-      // Construct Universal Verification URL for Google Scanner
-      var passVerifyUrl = baseUrl + portalSuffix + '?id=metro_verify' +
-        '&ticket=' + encodeURIComponent(tNumber) +
-        '&src=' + encodeURIComponent(srcVal) +
-        '&dst=' + encodeURIComponent(dstVal) +
-        '&date=' + encodeURIComponent(tDate) +
-        '&fare=' + encodeURIComponent(tFare) +
-        '&pax=' + encodeURIComponent(tPax) +
-        '&type=' + encodeURIComponent(tType) +
-        '&user=' + encodeURIComponent(tUser);
+      // Safety net: if a supervisor already approved the ticket (status='approved' or OOB approval='approved'),
+      // complete QR issuance immediately so approved bulk tickets never get stuck without a QR pass.
+      var stKey = normStatusKey(tStatus);
+      var stDispKey = normStatusKey(tStatusDisplay);
+      var approvalFieldVal = grTickets.isValidField('approval') ? normStatusKey(grTickets.getValue('approval')) : '';
+      var isAlreadyApproved = (stKey === 'approved' || stDispKey === 'approved' ||
+        ((stKey === 'pending' || stKey === 'pending approval') && approvalFieldVal === 'approved'));
 
-      // Ensure QR Code URL is pointing to Universal Verification link
-      var qrUrlVal = grTickets.getValue('qr_code_url');
-      if (!qrUrlVal || qrUrlVal === '' || qrUrlVal === 'null' || qrUrlVal.indexOf('metro_verify') === -1) {
+      var hasLiveQr = isQrEligibleStatus(tStatus) || isQrEligibleStatus(tStatusDisplay);
+      var passVerifyUrl = '';
+      var qrUrlVal = '';
+
+      if (isAlreadyApproved) {
+        passVerifyUrl = baseUrl + portalSuffix + '?id=metro_verify' +
+          '&ticket=' + encodeURIComponent(tNumber) +
+          '&src=' + encodeURIComponent(srcVal) +
+          '&dst=' + encodeURIComponent(dstVal) +
+          '&date=' + encodeURIComponent(tDate) +
+          '&fare=' + encodeURIComponent(tFare) +
+          '&pax=' + encodeURIComponent(tPax) +
+          '&type=' + encodeURIComponent(tType) +
+          '&user=' + encodeURIComponent(tUser);
+
         qrUrlVal = 'https://quickchart.io/qr?size=260&text=' + encodeURIComponent(passVerifyUrl);
+        var autoQrPayload = 'TICKET:' + tNumber + '|SRC:' + srcVal + '|DST:' + dstVal +
+          '|DATE:' + tDate + '|TYPE:' + tType + '|PAX:' + tPax;
+
+        try {
+          var grIssue = new GlideRecord(bookingTable);
+          if (grIssue.isValid() && grIssue.get(grTickets.getUniqueValue())) {
+            grIssue.setValue('status', 'Generated');
+            if (grIssue.isValidField('qr_code_url')) grIssue.setValue('qr_code_url', qrUrlVal);
+            if (grIssue.isValidField('qr_code_data')) grIssue.setValue('qr_code_data', autoQrPayload);
+            grIssue.update();
+            try {
+              gs.eventQueue('x_2315281_metro_0.ticket.generated', grIssue, grIssue.getValue('requester'), tNumber);
+            } catch (evAuto) {}
+          }
+        } catch (autoErr) {}
+
+        tStatus = 'Generated';
+        tStatusDisplay = 'Generated';
+        hasLiveQr = true;
+      } else if (hasLiveQr) {
+        passVerifyUrl = baseUrl + portalSuffix + '?id=metro_verify' +
+          '&ticket=' + encodeURIComponent(tNumber) +
+          '&src=' + encodeURIComponent(srcVal) +
+          '&dst=' + encodeURIComponent(dstVal) +
+          '&date=' + encodeURIComponent(tDate) +
+          '&fare=' + encodeURIComponent(tFare) +
+          '&pax=' + encodeURIComponent(tPax) +
+          '&type=' + encodeURIComponent(tType) +
+          '&user=' + encodeURIComponent(tUser);
+
+        qrUrlVal = grTickets.getValue('qr_code_url');
+        if (!qrUrlVal || qrUrlVal === '' || qrUrlVal === 'null' || qrUrlVal.indexOf('metro_verify') === -1) {
+          qrUrlVal = 'https://quickchart.io/qr?size=260&text=' + encodeURIComponent(passVerifyUrl);
+        }
       }
+
+      var rQuote = computeRefundQuote(tStatus, parseFloat(tFare) || 0, tDate);
+      var scanCnt = grTickets.isValidField('scan_count') ? (parseInt(grTickets.getValue('scan_count') || '0', 10) || 0) : 0;
+      var entryTm = grTickets.isValidField('entry_time') ? (grTickets.getValue('entry_time') || '') : '';
+      var exitTm = grTickets.isValidField('exit_time') ? (grTickets.getValue('exit_time') || '') : '';
 
       data.myTickets.push({
         sys_id: grTickets.getUniqueValue(),
@@ -3060,10 +3487,19 @@ var newId = grTicket.insert();
         ticket_type: tType,
         passengers: tPax,
         total_fare: tFare,
-        status: grTickets.getValue('status') || 'Generated',
+        status: tStatusDisplay,
+        status_raw: tStatus,
+        has_qr: hasLiveQr,
         qr_code_url: qrUrlVal,
         verify_url: passVerifyUrl,
-        refund_amount: grTickets.getValue('refund_amount') || 0
+        refund_amount: grTickets.getValue('refund_amount') || 0,
+        cancellation_fee: grTickets.isValidField('cancellation_fee') ? (grTickets.getValue('cancellation_fee') || 0) : 0,
+        can_cancel: rQuote.eligible,
+        refund_pct: rQuote.pct,
+        estimated_refund: rQuote.amount,
+        scan_count: scanCnt,
+        entry_time: entryTm,
+        exit_time: exitTm
       });
     }
   }
@@ -3074,14 +3510,14 @@ var newId = grTicket.insert();
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-21 08:57:42</sys_created_on>
         <sys_id>b3ec1ebfc3601310540bbefdd4013103</sys_id>
-        <sys_mod_count>17</sys_mod_count>
+        <sys_mod_count>22</sys_mod_count>
         <sys_name>Metro Ticket Booking</sys_name>
         <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
         <sys_policy/>
         <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
         <sys_update_name>sp_widget_b3ec1ebfc3601310540bbefdd4013103</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-19 12:37:20</sys_updated_on>
+        <sys_updated_on>2026-12-21 07:59:55</sys_updated_on>
         <template><![CDATA[<div class="rapid-metro-portal">
 
   <!-- 1. VIBRANT TOP NAVBAR WITH RICH COLORS & PERFECT ALIGNMENT -->
@@ -3465,31 +3901,57 @@ var newId = grTicket.insert();
             </div>
           </div>
 
-          <!-- Action Button: Book Ticket & Generate Pass (Large Curved Pill) -->
+          <!-- Route & ETA Summary Strip -->
+          <div class="route-summary-strip" ng-if="c.fareInfo.calculated && c.fareInfo.routeSummary">
+            <span class="route-summary-badge" ng-class="{'is-transfer': c.fareInfo.transferCount > 0}">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="19" r="3"></circle>
+                <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path>
+                <circle cx="18" cy="5" r="3"></circle>
+              </svg>
+              {{c.fareInfo.routeSummary}}
+            </span>
+          </div>
+
+          <!-- Action Button: Pay via Razorpay & Generate Pass (Large Curved Pill) -->
           <div class="text-center" style="margin-top: 24px;">
-            <button type="submit" class="btn-generate-ticket" ng-disabled="metroForm.$invalid || !c.fareInfo.calculated || c.fareInfo.totalFare <= 0 || c.formData.source === c.formData.destination || c.isBooking">
-              <span ng-if="!c.isBooking && c.fareInfo.calculated && c.fareInfo.totalFare > 0" class="btn-inner">
+            <button type="submit" class="btn-generate-ticket" ng-disabled="metroForm.$invalid || !c.fareInfo.calculated || c.fareInfo.totalFare <= 0 || c.formData.source === c.formData.destination || c.isBooking || c.isPaying">
+              <span ng-if="!c.isBooking && !c.isPaying && c.fareInfo.calculated && c.fareInfo.totalFare > 0" class="btn-inner">
                 <svg class="rm-svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2" y="5" width="20" height="14" rx="2"></rect>
                   <line x1="2" y1="10" x2="22" y2="10"></line>
                 </svg>
-                Book Ticket (₹{{c.fareInfo.totalFare}}) &amp; Generate Pass
+                Pay ₹{{c.fareInfo.totalFare}} with Razorpay &amp; Book Ticket
               </span>
-              <span ng-if="!c.isBooking && (!c.fareInfo.calculated || c.fareInfo.totalFare <= 0)" class="btn-inner">
+              <span ng-if="!c.isBooking && !c.isPaying && (!c.fareInfo.calculated || c.fareInfo.totalFare <= 0)" class="btn-inner">
                 <svg class="rm-svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                   <circle cx="12" cy="10" r="3"></circle>
                 </svg>
                 Select Different Stations to Calculate Fare
               </span>
+              <span ng-if="c.isPaying" class="btn-inner">
+                <svg class="rm-svg-spin" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3">
+                  <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+                  <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+                </svg>
+                Opening Razorpay Checkout...
+              </span>
               <span ng-if="c.isBooking" class="btn-inner">
                 <svg class="rm-svg-spin" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3">
                   <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
                   <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
                 </svg>
-                Generating QR Pass...
+                Verifying Payment &amp; Issuing Pass...
               </span>
             </button>
+            <div class="rzp-trust-note">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>Secured by <strong>Razorpay</strong> &bull; UPI, Cards &amp; Netbanking &bull; Ticket issues only after verified payment</span>
+            </div>
           </div>
         </form>
       </div>
@@ -3844,7 +4306,7 @@ var newId = grTicket.insert();
             <span class="eyebrow-hint">Full boarding details &amp; QR pass</span>
           </div>
 
-          <div class="featured-ticket-card" ng-class="{'tile-cancelled': c.featuredTicket.status === 'Cancelled'}">
+          <div class="featured-ticket-card" ng-class="{'tile-cancelled': c.isStatus(c.featuredTicket.status, ['cancelled', 'rejected', 'expired'])}">
             <!-- Left Side: Full Journey & Fare Details -->
             <div class="featured-main">
               <div class="tile-top">
@@ -3855,9 +4317,9 @@ var newId = grTicket.insert();
                   </svg>
                   {{c.featuredTicket.ticket_number}}
                 </span>
-                <span class="tkt-badge" ng-class="{'badge-green': c.featuredTicket.status === 'Generated', 'badge-amber': c.featuredTicket.status === 'Pending' || c.featuredTicket.status === 'Pending Approval', 'badge-blue': c.featuredTicket.status === 'Approved', 'badge-red': c.featuredTicket.status === 'Cancelled' || c.featuredTicket.status === 'Rejected'}">
-                  <span class="dot-live" ng-if="c.featuredTicket.status === 'Generated'"></span>
-                  {{c.featuredTicket.status}}
+                <span class="tkt-badge" ng-class="{'badge-green': c.isStatus(c.featuredTicket.status, ['generated', 'return ready']), 'badge-amber': c.isStatus(c.featuredTicket.status, ['pending', 'pending approval']), 'badge-blue': c.isStatus(c.featuredTicket.status, ['approved', 'in transit']), 'badge-red': c.isStatus(c.featuredTicket.status, ['cancelled', 'rejected', 'expired', 'used'])}">
+                  <span class="dot-live" ng-if="c.isStatus(c.featuredTicket.status, ['generated', 'in transit', 'return ready'])"></span>
+                  {{c.formatStatus(c.featuredTicket.status)}}
                 </span>
               </div>
 
@@ -3897,46 +4359,55 @@ var newId = grTicket.insert();
                 </div>
               </div>
 
-              <div class="tile-pending-notice" ng-if="c.featuredTicket.status === 'Pending' || c.featuredTicket.status === 'Pending Approval' || c.featuredTicket.status === 'Approved'">
-                <strong>{{c.featuredTicket.status === 'Approved' ? 'Approved — Generating QR Pass' : 'Awaiting Supervisor Approval'}}</strong>
+              <div class="tile-pending-notice" ng-if="c.isStatus(c.featuredTicket.status, ['pending', 'pending approval', 'approved'])">
+                <strong>{{c.isStatus(c.featuredTicket.status, ['approved']) ? 'Approved — Generating QR Pass' : 'Awaiting Supervisor Approval'}}</strong>
                 <p>Bulk or high-value rides (Passengers &gt; 5 or Fare &gt; ₹300) require Metro Approvers sign-off. Your QR pass will appear once approved.</p>
               </div>
 
+              <div class="gate-scan-meta" ng-if="c.featuredTicket.scan_count > 0 || c.featuredTicket.entry_time || c.featuredTicket.exit_time">
+                <small>
+                  <strong>AFC Gate Activity:</strong>
+                  {{c.featuredTicket.scan_count}} scan(s)
+                  <span ng-if="c.featuredTicket.entry_time"> &bull; Entry: {{c.featuredTicket.entry_time}}</span>
+                  <span ng-if="c.featuredTicket.exit_time"> &bull; Exit: {{c.featuredTicket.exit_time}}</span>
+                </small>
+              </div>
+
               <div class="featured-footer-actions">
-                <div class="tile-refund-msg" ng-if="c.featuredTicket.status === 'Cancelled'">
+                <div class="tile-refund-msg" ng-if="c.isStatus(c.featuredTicket.status, ['cancelled'])">
                   <small>
                     <svg class="rm-svg-icon text-danger" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#dc2626" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                     Cancelled &mdash; Refund of ₹{{c.featuredTicket.refund_amount}} credited
                   </small>
                 </div>
 
-                <div class="tile-cancel" ng-if="c.featuredTicket.status === 'Generated' || c.featuredTicket.status === 'Pending' || c.featuredTicket.status === 'Pending Approval'">
+                <div class="tile-cancel" ng-if="c.featuredTicket.can_cancel">
                   <button type="button" class="btn-cancel-sm" ng-click="c.cancelTicket(c.featuredTicket)">
                     <svg class="rm-svg-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5">
                       <line x1="18" y1="6" x2="6" y2="18"></line>
                       <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
-                    Cancel Ticket (85% Refund)
+                    Cancel Ticket ({{c.featuredTicket.refund_pct}}% Refund &bull; ₹{{c.featuredTicket.estimated_refund}})
                   </button>
                 </div>
               </div>
             </div>
 
             <!-- Perforated Vertical Boarding Pass Divider -->
-            <div class="featured-stub-divider" ng-if="c.featuredTicket.status === 'Generated'">
+            <div class="featured-stub-divider" ng-if="c.featuredTicket.has_qr || c.isQrEligible(c.featuredTicket.status_raw || c.featuredTicket.status)">
               <span class="stub-notch top"></span>
               <span class="stub-dash"></span>
               <span class="stub-notch bottom"></span>
             </div>
 
             <!-- Right Side: Scannable QR Pass Stub -->
-            <div class="featured-qr-stub" ng-if="c.featuredTicket.status === 'Generated'">
+            <div class="featured-qr-stub" ng-if="c.featuredTicket.has_qr || c.isQrEligible(c.featuredTicket.status_raw || c.featuredTicket.status)">
               <div class="qr-code-wrapper">
                 <img ng-src="{{c.featuredTicket.qr_code_url}}" 
                      alt="Rapid Metro Verified Pass QR" 
                      class="qr-code-image"
-                     onerror="if (!this.triedQuickChart) { this.triedQuickChart = true; this.src = 'https://quickchart.io/qr?size=260&text=' + encodeURIComponent(this.getAttribute('data-payload')); } else if (!this.triedGoogle) { this.triedGoogle = true; this.src = 'https://chart.googleapis.com/chart?chs=260x260&cht=qr&chl=' + encodeURIComponent(this.getAttribute('data-payload')); }" 
-                     data-payload="{{c.featuredTicket.verify_url || c.featuredTicket.qrPayload || ('https://dev482978.service-now.com' + (data.portalPrefix || '/metro') + '?id=metro_verify&ticket=' + c.featuredTicket.ticket_number)}}" />
+                     onerror="if (!this.triedQrServer) { this.triedQrServer = true; this.src = 'https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=' + encodeURIComponent(this.getAttribute('data-payload')); } else if (!this.triedQuickChart) { this.triedQuickChart = true; this.src = 'https://quickchart.io/qr?size=260&text=' + encodeURIComponent(this.getAttribute('data-payload')); }" 
+                     data-payload="{{c.featuredTicket.verify_url || c.featuredTicket.qrPayload || ('https://dev482978.service-now.com' + (data.portalPrefix || '/sp') + '?id=metro_verify&ticket=' + c.featuredTicket.ticket_number)}}" />
               </div>
 
               <div class="qr-scanner-feature-pill">
@@ -3967,10 +4438,10 @@ var newId = grTicket.insert();
             <div class="ticket-record-row"
                  ng-repeat="t in c.otherTickets track by t.sys_id"
                  ng-click="c.selectTicket(t)"
-                 ng-class="{'record-cancelled': t.status === 'Cancelled'}">
+                 ng-class="{'record-cancelled': c.isStatus(t.status, ['cancelled', 'rejected', 'expired'])}">
 
               <div class="rec-left">
-                <span class="rec-status-dot" ng-class="{'dot-green': t.status === 'Generated', 'dot-amber': t.status === 'Pending' || t.status === 'Pending Approval', 'dot-blue': t.status === 'Approved', 'dot-red': t.status === 'Cancelled' || t.status === 'Rejected'}"></span>
+                <span class="rec-status-dot" ng-class="{'dot-green': c.isStatus(t.status, ['generated', 'return ready']), 'dot-amber': c.isStatus(t.status, ['pending', 'pending approval']), 'dot-blue': c.isStatus(t.status, ['approved', 'in transit']), 'dot-red': c.isStatus(t.status, ['cancelled', 'rejected', 'expired', 'used'])}"></span>
                 <div class="rec-id-block">
                   <strong class="rec-number">{{t.ticket_number}}</strong>
                   <small class="rec-meta">{{t.travel_date}} &bull; {{t.passengers}} Pax &bull; {{t.ticket_type | uppercase}}</small>
@@ -3988,8 +4459,8 @@ var newId = grTicket.insert();
 
               <div class="rec-right">
                 <strong class="rec-fare">₹{{t.total_fare}}</strong>
-                <span class="rec-badge" ng-class="{'badge-green': t.status === 'Generated', 'badge-amber': t.status === 'Pending' || t.status === 'Pending Approval', 'badge-blue': t.status === 'Approved', 'badge-red': t.status === 'Cancelled' || t.status === 'Rejected'}">
-                  {{t.status}}
+                <span class="rec-badge" ng-class="{'badge-green': c.isStatus(t.status, ['generated', 'return ready']), 'badge-amber': c.isStatus(t.status, ['pending', 'pending approval']), 'badge-blue': c.isStatus(t.status, ['approved', 'in transit']), 'badge-red': c.isStatus(t.status, ['cancelled', 'rejected', 'expired', 'used'])}">
+                  {{c.formatStatus(t.status)}}
                 </span>
                 <button type="button" class="btn-view-record" ng-click="c.selectTicket(t); $event.stopPropagation();">
                   View Pass &rsaquo;

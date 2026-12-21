@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>false</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_2315281_metro_0_ticket_book</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition table="x_2315281_metro_0_ticket_book">statusCHANGESTOapproved^EQ<item display_value="Approved" endquery="false" field="status" goto="false" newquery="false" operator="CHANGESTO" or="false" value="approved"/>
+            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
+        </filter_condition>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Issue Metro QR Pass on Approval</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[/**
+ * Business Rule / Flow Designer Action Script: Issue QR Pass on Approval
+ * Table: x_2315281_metro_0_ticket_book (exact table in your instance)
+ * When: After Update
+ * Condition: Status changes to 'Approved' (or 'approved')
+ *
+ * Generates the Universal Verification URL & QR Code only AFTER approval,
+ * transitions status to 'Generated', and queues 'x_2315281_metro_0.ticket.generated'
+ * so the commuter receives their confirmation email with the live QR pass.
+ */
+
+(function executeRule(current, previous /*null when async*/) {
+    var prevStatus = previous ? ((previous.getValue('status') || '') + '').toLowerCase().trim().replace(/_/g, ' ') : '';
+    var currStatus = ((current.getValue('status') || '') + '').toLowerCase().trim().replace(/_/g, ' ');
+
+    if (currStatus !== 'approved') {
+        return;
+    }
+    if (['cancelled', 'rejected', 'expired', 'used', 'generated'].indexOf(prevStatus) !== -1) {
+        return;
+    }
+
+    var portalSuffix = gs.getProperty('x_metro.portal_suffix', 'sp');
+
+    try {
+        var service;
+        try {
+            service = new x_2315281_metro_0.MetroTicketService();
+        } catch (e1) {
+            service = new MetroTicketService();
+        }
+        var res = service.approveAndIssuePass(current.getUniqueValue(), portalSuffix, 'Approved via Supervisor Workflow');
+        if (!res.success) {
+            gs.warn('[ApproveTicket_BusinessRule] ' + res.message);
+        }
+        return;
+    } catch (ex) {
+        gs.warn('[ApproveTicket_BusinessRule] Using inline fallback: ' + ex.message);
+    }
+
+    // Inline fallback when MetroTicketService is not deployed
+    var ticketNo = current.getValue('ticket_number') || 'METRO-PASS';
+    var srcName = current.source_station ? current.source_station.getDisplayValue() : 'Central Station';
+    var dstName = current.destination_station ? current.destination_station.getDisplayValue() : 'City Park';
+    var travelDate = current.getValue('travel_date') || new GlideDate().getValue();
+    var fare = current.getValue('total_fare') || '0';
+    var pax = current.getValue('passengers') || '1';
+    var tType = current.getValue('ticket_type') || 'single';
+    var userName = current.requester ? current.requester.getDisplayValue() : 'Commuter';
+
+    var instanceUrl = gs.getProperty('glide.servlet.uri', 'https://dev482978.service-now.com/');
+    if (instanceUrl.slice(-1) !== '/') instanceUrl += '/';
+
+    var verifyUrl = instanceUrl + portalSuffix + '?id=metro_verify' +
+        '&ticket=' + encodeURIComponent(ticketNo) +
+        '&src=' + encodeURIComponent(srcName) +
+        '&dst=' + encodeURIComponent(dstName) +
+        '&date=' + encodeURIComponent(travelDate) +
+        '&fare=' + encodeURIComponent(fare) +
+        '&pax=' + encodeURIComponent(pax) +
+        '&type=' + encodeURIComponent(tType) +
+        '&user=' + encodeURIComponent(userName);
+
+    var qrUrl = 'https://quickchart.io/qr?size=260&text=' + encodeURIComponent(verifyUrl);
+    var qrPayload = 'TICKET:' + ticketNo + '|SRC:' + srcName + '|DST:' + dstName +
+        '|DATE:' + travelDate + '|TYPE:' + tType + '|PAX:' + pax;
+
+    current.setValue('status', 'Generated');
+    if (current.isValidField('qr_code_url')) current.setValue('qr_code_url', qrUrl);
+    if (current.isValidField('qr_code_data')) current.setValue('qr_code_data', qrPayload);
+    current.update();
+
+    try {
+        gs.eventQueue('x_2315281_metro_0.ticket.generated', current, current.getValue('requester'), ticketNo);
+    } catch (evErr) {}
+})(current, previous);
+]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-21 04:56:41</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>e3158c2dc3111314540bbefdd401315e</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>Issue Metro QR Pass on Approval</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name>sys_script_e3158c2dc3111314540bbefdd401315e</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-21 08:00:48</sys_updated_on>
+        <template/>
+        <when>after</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=e3158c2dc3111314540bbefdd401315e"/>
+</record_update>

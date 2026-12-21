@@ -9,10 +9,57 @@
         <mobile_callable>false</mobile_callable>
         <name>MetroFareCalculator</name>
         <sandbox_callable>false</sandbox_callable>
-        <script><![CDATA[var MetroFareCalculator = Class.create();
+        <script><![CDATA[/**
+ * Script Include: MetroFareCalculator
+ * Application Scope: x_2315281_metro_0 (or x_metro / global)
+ * Client Callable: Checked (true)
+ * Description: Calculates shortest multi-line route (interchanges, stops, ETA), distance,
+ *              base fare, discounts, and total fare dynamically based on source station,
+ *              destination station, ticket type, and passenger count.
+ */
+
+var MetroFareCalculator = Class.create();
 MetroFareCalculator.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
 
-    // Client-Callable function for GlideAjax
+    _resolveTableName: function(candidates, keyword) {
+        for (var i = 0; i < candidates.length; i++) {
+            var testGr = new GlideRecord(candidates[i]);
+            if (testGr.isValid()) {
+                return candidates[i];
+            }
+        }
+        try {
+            var grDb = new GlideRecord('sys_db_object');
+            grDb.addQuery('name', 'STARTSWITH', 'x_2315281_metro_0');
+            grDb.addQuery('name', 'CONTAINS', keyword);
+            grDb.setLimit(1);
+            grDb.query();
+            if (grDb.next()) {
+                return grDb.getValue('name');
+            }
+        } catch (e) {}
+        return candidates[0];
+    },
+
+    _getStationTable: function() {
+        return this._resolveTableName([
+            'x_2315281_metro_0_metro_station',
+            'x_2315281_metro_0_station',
+            'x_metro_station'
+        ], 'station');
+    },
+
+    _getFareRuleTable: function() {
+        return this._resolveTableName([
+            'x_2315281_metro_0_metro_fare_rule',
+            'x_2315281_metro_0_fare_rule',
+            'x_metro_fare_rule'
+        ], 'fare');
+    },
+
+    /**
+     * Client-callable function invoked via GlideAjax
+     */
     calculateFareAjax: function() {
         var sourceSysId = this.getParameter('sysparm_source');
         var destSysId = this.getParameter('sysparm_destination');
@@ -23,99 +70,361 @@ MetroFareCalculator.prototype = Object.extendsObject(global.AbstractAjaxProcesso
         return JSON.stringify(result);
     },
 
-    // Main Calculation Logic
-    calculateFare: function(sourceSysId, destSysId, ticketType, passengers) {
-        var stationTable = 'x_2315281_metro_0_metro_station'; 
+    /**
+     * Client-callable route finder invoked via GlideAjax
+     */
+    findRouteAjax: function() {
+        var sourceSysId = this.getParameter('sysparm_source');
+        var destSysId = this.getParameter('sysparm_destination');
+        return JSON.stringify(this.findRoute(sourceSysId, destSysId));
+    },
 
-        var response = {
+    /**
+     * Multi-line shortest-path route planner using BFS over active stations.
+     * - Connects consecutive stations along the same metro_line (by station_sequence)
+     * - Connects interchange stations sharing the same normalized station_name across lines
+     * - Falls back cleanly to sequence delta if lines are not physically connected in data
+     */
+    findRoute: function(sourceSysId, destSysId) {
+        var route = {
             success: false,
+            connected: false,
+            stationHops: 0,
             distanceKm: 0,
-            baseFare: 0,
-            totalFare: 0,
-            breakdown: '',
+            estimatedMinutes: 0,
+            transferCount: 0,
+            interchanges: [],
+            path: [],
+            routeSummary: '',
             error: ''
         };
 
         if (!sourceSysId || !destSysId) {
-            response.error = 'Please select both Source and Destination stations.';
+            route.error = 'Source and Destination stations are required.';
+            return route;
+        }
+        if (sourceSysId === destSysId) {
+            route.error = 'Source and Destination stations cannot be the same.';
+            return route;
+        }
+
+        var stationTable = this._getStationTable();
+        var stationsById = {};
+        var stationsByLine = {};
+        var stationsByName = {};
+
+        var gr = new GlideRecord(stationTable);
+        if (!gr.isValid()) {
+            route.error = 'Station table not found.';
+            return route;
+        }
+        if (gr.isValidField('active')) {
+            gr.addQuery('active', true);
+        }
+        gr.orderBy('metro_line');
+        gr.orderBy('station_sequence');
+        gr.query();
+
+        while (gr.next()) {
+            var id = gr.getUniqueValue();
+            var name = (gr.getValue('station_name') || gr.getDisplayValue() || '') + '';
+            var line = (gr.getValue('metro_line') || 'Blue') + '';
+            var seq = parseInt(gr.getValue('station_sequence') || '0', 10) || 0;
+            var isInterchange = gr.isValidField('is_interchange') ? (gr.getValue('is_interchange') == '1' || gr.getValue('is_interchange') === 'true') : false;
+
+            var node = {
+                sys_id: id,
+                name: name,
+                line: line,
+                sequence: seq,
+                is_interchange: isInterchange
+            };
+            stationsById[id] = node;
+
+            if (!stationsByLine[line]) stationsByLine[line] = [];
+            stationsByLine[line].push(node);
+
+            var normName = name.toLowerCase().trim();
+            if (normName) {
+                if (!stationsByName[normName]) stationsByName[normName] = [];
+                stationsByName[normName].push(node);
+            }
+        }
+
+        var srcNode = stationsById[sourceSysId];
+        var dstNode = stationsById[destSysId];
+        if (!srcNode || !dstNode) {
+            route.error = 'Source or Destination station record not found.';
+            return route;
+        }
+
+        // Build adjacency list
+        var adj = {};
+        function addEdge(a, b, edgeType) {
+            if (!adj[a]) adj[a] = [];
+            adj[a].push({ to: b, type: edgeType });
+        }
+
+        // 1. Line sequence edges
+        for (var lineKey in stationsByLine) {
+            if (!stationsByLine.hasOwnProperty(lineKey)) continue;
+            var list = stationsByLine[lineKey];
+            list.sort(function(x, y) { return x.sequence - y.sequence; });
+            for (var i = 0; i < list.length - 1; i++) {
+                addEdge(list[i].sys_id, list[i + 1].sys_id, 'hop');
+                addEdge(list[i + 1].sys_id, list[i].sys_id, 'hop');
+            }
+        }
+
+        // 2. Interchange transfer edges (stations with identical name across different lines)
+        for (var nameKey in stationsByName) {
+            if (!stationsByName.hasOwnProperty(nameKey)) continue;
+            var group = stationsByName[nameKey];
+            if (group.length > 1) {
+                for (var g1 = 0; g1 < group.length; g1++) {
+                    for (var g2 = g1 + 1; g2 < group.length; g2++) {
+                        if (group[g1].line !== group[g2].line) {
+                            addEdge(group[g1].sys_id, group[g2].sys_id, 'transfer');
+                            addEdge(group[g2].sys_id, group[g1].sys_id, 'transfer');
+                        }
+                    }
+                }
+            }
+        }
+
+        // BFS shortest path (minimizes total hops + transfers)
+        var queue = [{ id: sourceSysId, hops: 0, transfers: 0 }];
+        var visited = {};
+        visited[sourceSysId] = true;
+        var parentMap = {};
+        var found = false;
+
+        while (queue.length > 0) {
+            var current = queue.shift();
+            if (current.id === destSysId) {
+                found = true;
+                break;
+            }
+            var neighbors = adj[current.id] || [];
+            for (var n = 0; n < neighbors.length; n++) {
+                var edge = neighbors[n];
+                if (!visited[edge.to]) {
+                    visited[edge.to] = true;
+                    parentMap[edge.to] = { prev: current.id, type: edge.type };
+                    queue.push({
+                        id: edge.to,
+                        hops: current.hops + (edge.type === 'hop' ? 1 : 0),
+                        transfers: current.transfers + (edge.type === 'transfer' ? 1 : 0)
+                    });
+                }
+            }
+        }
+
+        if (found) {
+            var pathIds = [];
+            var cursor = destSysId;
+            while (cursor) {
+                pathIds.unshift(cursor);
+                cursor = parentMap[cursor] ? parentMap[cursor].prev : null;
+            }
+
+            var pathNodes = [];
+            var interchanges = [];
+            var hops = 0;
+            for (var p = 0; p < pathIds.length; p++) {
+                var st = stationsById[pathIds[p]];
+                pathNodes.push({
+                    sys_id: st.sys_id,
+                    name: st.name,
+                    line: st.line
+                });
+                if (p > 0) {
+                    var edgeInfo = parentMap[pathIds[p]];
+                    var prevSt = stationsById[pathIds[p - 1]];
+                    if (edgeInfo && edgeInfo.type === 'transfer') {
+                        interchanges.push({
+                            station: st.name,
+                            fromLine: prevSt.line,
+                            toLine: st.line
+                        });
+                    } else {
+                        hops += 1;
+                    }
+                }
+            }
+
+            if (hops === 0) hops = 1;
+            var transfers = interchanges.length;
+            var distKm = Math.round(((hops * 2.5) + (transfers * 1.5)) * 10) / 10;
+            var etaMin = (hops * 3) + (transfers * 5);
+
+            var summary = '';
+            if (transfers === 0) {
+                summary = 'Direct on ' + srcNode.line + ' Line (' + hops + ' stop' + (hops === 1 ? '' : 's') + ', ~' + etaMin + ' min)';
+            } else {
+                var transferNames = [];
+                for (var ti = 0; ti < interchanges.length; ti++) {
+                    transferNames.push(interchanges[ti].station);
+                }
+                summary = srcNode.line + ' -> ' + dstNode.line + ' via ' + transferNames.join(', ') +
+                    ' (' + hops + ' stop' + (hops === 1 ? '' : 's') + ', ~' + etaMin + ' min)';
+            }
+
+            route.success = true;
+            route.connected = true;
+            route.stationHops = hops;
+            route.distanceKm = distKm;
+            route.estimatedMinutes = etaMin;
+            route.transferCount = transfers;
+            route.interchanges = interchanges;
+            route.path = pathNodes;
+            route.routeSummary = summary;
+            return route;
+        }
+
+        // Fallback when lines don't yet share an interchange station record
+        var seqHops = Math.abs(dstNode.sequence - srcNode.sequence);
+        if (seqHops === 0) seqHops = 1;
+        var crossLine = (srcNode.line !== dstNode.line && srcNode.line && dstNode.line);
+        var fallbackDist = Math.round(((seqHops * 2.5) + (crossLine ? 3.0 : 0)) * 10) / 10;
+        var fallbackEta = (seqHops * 3) + (crossLine ? 6 : 0);
+
+        route.success = true;
+        route.connected = false;
+        route.stationHops = seqHops;
+        route.distanceKm = fallbackDist;
+        route.estimatedMinutes = fallbackEta;
+        route.transferCount = crossLine ? 1 : 0;
+        route.interchanges = crossLine ? [{
+            station: 'Central Interchange',
+            fromLine: srcNode.line,
+            toLine: dstNode.line
+        }] : [];
+        route.path = [
+            { sys_id: srcNode.sys_id, name: srcNode.name, line: srcNode.line },
+            { sys_id: dstNode.sys_id, name: dstNode.name, line: dstNode.line }
+        ];
+        route.routeSummary = crossLine
+            ? (srcNode.line + ' -> ' + dstNode.line + ' via Interchange (' + seqHops + ' stops, ~' + fallbackEta + ' min)')
+            : ('Direct on ' + srcNode.line + ' Line (' + seqHops + ' stop' + (seqHops === 1 ? '' : 's') + ', ~' + fallbackEta + ' min)');
+        return route;
+    },
+
+    /**
+     * Core calculation logic (reusable by Client Scripts, Portal Widgets, Flow Designer & Business Rules)
+     */
+    calculateFare: function(sourceSysId, destSysId, ticketType, passengers) {
+        var response = {
+            success: false,
+            distanceKm: 0,
+            baseFare: 0,
+            baseFarePerPassenger: 0,
+            totalFare: 0,
+            breakdown: '',
+            fareBreakdown: '',
+            stationHops: 0,
+            estimatedMinutes: 0,
+            transferCount: 0,
+            interchanges: [],
+            routeSummary: '',
+            path: [],
+            error: ''
+        };
+
+        if (!sourceSysId || !destSysId) {
+            response.error = 'Source and Destination stations are required.';
             return response;
         }
 
         if (sourceSysId === destSysId) {
-            response.error = 'Source and Destination station cannot be the same.';
+            response.error = 'Source and Destination stations cannot be the same.';
             return response;
         }
 
-        if (isNaN(passengers) || passengers < 1) passengers = 1;
+        ticketType = (ticketType || 'single') + '';
+        if (isNaN(passengers) || passengers < 1) {
+            passengers = 1;
+        }
 
-        // 1. Fetch Source Station
-        var grSource = new GlideRecord(stationTable);
-        if (!grSource.get(sourceSysId)) {
-            response.error = 'Source station not found.';
+        // Compute multi-line route first
+        var route = this.findRoute(sourceSysId, destSysId);
+        if (!route.success) {
+            response.error = route.error || 'Could not compute route between selected stations.';
             return response;
         }
-        var sourceSeq = parseInt(grSource.getValue('station_sequence') || '0', 10);
-        var sourceLine = grSource.getValue('metro_line') || '';
 
-        // 2. Fetch Destination Station
-        var grDest = new GlideRecord(stationTable);
-        if (!grDest.get(destSysId)) {
-            response.error = 'Destination station not found.';
-            return response;
+        var distanceKm = route.distanceKm;
+
+        // Query Fare Rule Matrix or standard slab fallback
+        var baseRate = 0;
+        var fareTable = this._getFareRuleTable();
+        var grFare = new GlideRecord(fareTable);
+        if (grFare.isValid()) {
+            if (grFare.isValidField('active')) grFare.addQuery('active', true);
+            grFare.addQuery('min_distance', '<=', distanceKm);
+            grFare.addQuery('max_distance', '>=', distanceKm);
+            grFare.orderBy('min_distance');
+            grFare.setLimit(1);
+            grFare.query();
+
+            if (grFare.next()) {
+                baseRate = parseFloat(grFare.getValue('base_fare') || '20');
+            }
         }
-        var destSeq = parseInt(grDest.getValue('station_sequence') || '0', 10);
-        var destLine = grDest.getValue('metro_line') || '';
 
-        // 3. Calculate Distance (2.5 KM per station hop)
-        var hops = Math.abs(destSeq - sourceSeq);
-        var distanceKm = (hops === 0 ? 1 : hops) * 2.5;
-
-        // Interchange penalty if lines are different
-        if (sourceLine !== destLine && sourceLine && destLine) {
-            distanceKm += 3.0;
+        if (!baseRate) {
+            if (distanceKm <= 5) baseRate = 20;
+            else if (distanceKm <= 12) baseRate = 30;
+            else if (distanceKm <= 21) baseRate = 40;
+            else if (distanceKm <= 32) baseRate = 50;
+            else baseRate = 60;
         }
-        response.distanceKm = distanceKm;
 
-        // 4. Fare Slabs:
-        // <= 5 km: Rs 20 | <= 12 km: Rs 30 | <= 21 km: Rs 40 | > 21 km: Rs 50
-        var baseRate = 20;
-        if (distanceKm <= 5) baseRate = 20;
-        else if (distanceKm <= 12) baseRate = 30;
-        else if (distanceKm <= 21) baseRate = 40;
-        else baseRate = 50;
-
-        // 5. Ticket type discounts
+        // Ticket Type Modifiers
         var perPassengerFare = baseRate;
         if (ticketType === 'return') {
-            perPassengerFare = Math.round(baseRate * 2 * 0.90); // 10% round-trip discount
+            perPassengerFare = Math.round(baseRate * 2 * 0.90);
         } else if (ticketType === 'day_pass') {
-            perPassengerFare = 150; // flat rate Rs 150
+            perPassengerFare = 150;
             distanceKm = 0;
         }
 
         var totalFare = perPassengerFare * passengers;
+        var breakdownText = passengers + ' Passenger(s) x ₹' + perPassengerFare + ' (' + ticketType.toUpperCase() + ') = ₹' + totalFare;
 
         response.success = true;
+        response.distanceKm = distanceKm;
         response.baseFare = perPassengerFare;
+        response.baseFarePerPassenger = perPassengerFare;
         response.totalFare = totalFare;
-        response.breakdown = passengers + ' Passenger(s) x Rs ' + perPassengerFare + ' = Rs ' + totalFare;
+        response.breakdown = breakdownText;
+        response.fareBreakdown = breakdownText;
+        response.stationHops = route.stationHops;
+        response.estimatedMinutes = (ticketType === 'day_pass') ? 0 : route.estimatedMinutes;
+        response.transferCount = route.transferCount;
+        response.interchanges = route.interchanges;
+        response.routeSummary = (ticketType === 'day_pass')
+            ? 'Unlimited rides across all Metro lines for the selected day'
+            : route.routeSummary;
+        response.path = route.path;
 
         return response;
     },
 
     type: 'MetroFareCalculator'
-});]]></script>
+});
+]]></script>
         <sys_class_name>sys_script_include</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-21 08:52:48</sys_created_on>
         <sys_id>55aa1abbc3601310540bbefdd40131b3</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>2</sys_mod_count>
         <sys_name>MetroFareCalculator</sys_name>
         <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
         <sys_update_name>sys_script_include_55aa1abbc3601310540bbefdd40131b3</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-21 08:52:48</sys_updated_on>
+        <sys_updated_on>2026-12-21 05:40:20</sys_updated_on>
     </sys_script_include>
 </record_update>

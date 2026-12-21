@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_2315281_metro_0.RazorpayPaymentService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>RazorpayPaymentService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[/**
+ * Script Include: RazorpayPaymentService
+ * Application Scope: x_2315281_metro_0 (or global)
+ * Client Callable: false (server-side ONLY — never expose key_secret to clients!)
+ *
+ * System Properties required:
+ * - x_metro.razorpay_key_id     (or x_2315281_metro_0.razorpay_key_id)     e.g. rzp_test_XXXXXXXX
+ * - x_metro.razorpay_key_secret (or x_2315281_metro_0.razorpay_key_secret) e.g. your Razorpay Secret
+ *
+ * Features:
+ * 1. Creates server-side Razorpay Orders (POST https://api.razorpay.com/v1/orders)
+ * 2. Pure ES5 HMAC-SHA256 signature verification (works in scoped & global ServiceNow)
+ * 3. Defense-in-depth verification via GET https://api.razorpay.com/v1/payments/{id}
+ */
+
+var RazorpayPaymentService = Class.create();
+RazorpayPaymentService.prototype = {
+    initialize: function() {
+        this.keyId = (gs.getProperty('x_metro.razorpay_key_id', '') ||
+            gs.getProperty('x_2315281_metro_0.razorpay_key_id', '') || '') + '';
+        this.keySecret = (gs.getProperty('x_metro.razorpay_key_secret', '') ||
+            gs.getProperty('x_2315281_metro_0.razorpay_key_secret', '') || '') + '';
+        this.keyId = this.keyId.trim();
+        this.keySecret = this.keySecret.trim();
+    },
+
+    isConfigured: function() {
+        return {
+            configured: !!(this.keyId && this.keySecret),
+            keyId: this.keyId || '',
+            message: (this.keyId && this.keySecret)
+                ? 'Razorpay is configured.'
+                : 'Razorpay keys are not configured. Set System Properties x_metro.razorpay_key_id and x_metro.razorpay_key_secret.'
+        };
+    },
+
+    /**
+     * Create a Razorpay Order in INR (amount converted to paise).
+     */
+    createOrder: function(amountInr, receiptId, notesObj) {
+        var result = {
+            success: false,
+            keyId: '',
+            orderId: '',
+            amountPaise: 0,
+            currency: 'INR',
+            error: ''
+        };
+
+        if (!this.keyId || !this.keySecret) {
+            result.error = 'Razorpay keys are not configured. Add x_metro.razorpay_key_id and x_metro.razorpay_key_secret in System Properties.';
+            return result;
+        }
+
+        var numericAmount = parseFloat(amountInr);
+        if (isNaN(numericAmount) || numericAmount <= 0) {
+            result.error = 'Invalid payment amount.';
+            return result;
+        }
+
+        var amountPaise = Math.round(numericAmount * 100);
+        if (amountPaise < 100) {
+            result.error = 'Minimum Razorpay payment amount is ₹1.00.';
+            return result;
+        }
+
+        try {
+            var rm = new sn_ws.RESTMessageV2();
+            rm.setEndpoint('https://api.razorpay.com/v1/orders');
+            rm.setHttpMethod('POST');
+            rm.setBasicAuth(this.keyId, this.keySecret);
+            rm.setRequestHeader('Content-Type', 'application/json');
+            rm.setRequestHeader('Accept', 'application/json');
+
+            var payload = {
+                amount: amountPaise,
+                currency: 'INR',
+                receipt: (receiptId || ('METRO-' + new Date().getTime())).substring(0, 40),
+                payment_capture: 1,
+                notes: notesObj || {}
+            };
+            rm.setRequestBody(JSON.stringify(payload));
+            rm.setHttpTimeout(15000);
+
+            var resp = rm.execute();
+            var statusCode = resp.getStatusCode();
+            var body = resp.getBody() || '';
+
+            if (statusCode >= 200 && statusCode < 300) {
+                var parsed = JSON.parse(body);
+                if (parsed && parsed.id) {
+                    result.success = true;
+                    result.keyId = this.keyId;
+                    result.orderId = parsed.id;
+                    result.amountPaise = parsed.amount || amountPaise;
+                    result.currency = parsed.currency || 'INR';
+                    return result;
+                }
+            }
+
+            var apiErr = 'Razorpay order creation failed (HTTP ' + statusCode + ').';
+            try {
+                var errObj = JSON.parse(body);
+                if (errObj && errObj.error && errObj.error.description) {
+                    apiErr = 'Razorpay error: ' + errObj.error.description;
+                }
+            } catch (pe) {}
+            result.error = apiErr;
+        } catch (ex) {
+            result.error = 'Unable to connect to Razorpay API: ' + ex.message;
+        }
+
+        return result;
+    },
+
+    /**
+     * Verify Razorpay checkout payment signature (HMAC-SHA256 of order_id|payment_id)
+     * and optionally confirm captured/authorized status directly against Razorpay API.
+     */
+    verifyPayment: function(orderId, paymentId, signature, expectedAmountPaise) {
+        var result = {
+            verified: false,
+            paymentStatus: '',
+            paymentMethod: 'Razorpay',
+            error: ''
+        };
+
+        if (!this.keyId || !this.keySecret) {
+            result.error = 'Razorpay keys are not configured on the server.';
+            return result;
+        }
+
+        if (!orderId || !paymentId || !signature) {
+            result.error = 'Incomplete payment verification data. Ticket was not booked.';
+            return result;
+        }
+
+        var message = (orderId + '') + '|' + (paymentId + '');
+        var expectedSig = this.hmacSha256Hex(this.keySecret, message);
+        if (!this.constantTimeEquals(expectedSig, (signature + '').toLowerCase())) {
+            result.error = 'Payment signature verification failed. Ticket was not booked.';
+            return result;
+        }
+
+        // Extra defense-in-depth: confirm payment status & amount via Razorpay API
+        try {
+            var rm = new sn_ws.RESTMessageV2();
+            rm.setEndpoint('https://api.razorpay.com/v1/payments/' + encodeURIComponent(paymentId));
+            rm.setHttpMethod('GET');
+            rm.setBasicAuth(this.keyId, this.keySecret);
+            rm.setRequestHeader('Accept', 'application/json');
+            rm.setHttpTimeout(10000);
+
+            var resp = rm.execute();
+            if (resp.getStatusCode() === 200) {
+                var payment = JSON.parse(resp.getBody() || '{}');
+                if (payment.order_id && payment.order_id !== orderId) {
+                    result.error = 'Payment order mismatch detected. Ticket was not booked.';
+                    return result;
+                }
+                if (expectedAmountPaise && payment.amount && parseInt(payment.amount, 10) !== parseInt(expectedAmountPaise, 10)) {
+                    result.error = 'Payment amount mismatch detected. Ticket was not booked.';
+                    return result;
+                }
+                if (payment.status && ['captured', 'authorized'].indexOf(payment.status) === -1) {
+                    result.error = 'Payment status is "' + payment.status + '". Only completed payments can book tickets.';
+                    return result;
+                }
+                result.paymentStatus = payment.status || 'captured';
+                if (payment.method) {
+                    result.paymentMethod = 'Razorpay (' + payment.method.toUpperCase() + ')';
+                }
+            }
+        } catch (apiEx) {
+            // Signature already passed cryptographically; keep verified true if outbound lookup transiently fails
+            gs.warn('[RazorpayPaymentService] Optional payment lookup failed: ' + apiEx.message);
+        }
+
+        result.verified = true;
+        if (!result.paymentStatus) result.paymentStatus = 'verified';
+        return result;
+    },
+
+    constantTimeEquals: function(a, b) {
+        if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) {
+            return false;
+        }
+        var diff = 0;
+        for (var i = 0; i < a.length; i++) {
+            diff |= (a.charCodeAt(i) ^ b.charCodeAt(i));
+        }
+        return diff === 0;
+    },
+
+    /**
+     * Pure ES5 HMAC-SHA256 returning lowercase hex string.
+     * Avoids scoped-app restrictions on GlideCertificateEncryption / Java crypto APIs.
+     */
+    hmacSha256Hex: function(keyStr, msgStr) {
+        var blockSize = 64;
+        var keyBytes = this._utf8ToBytes(keyStr);
+        var msgBytes = this._utf8ToBytes(msgStr);
+
+        if (keyBytes.length > blockSize) {
+            keyBytes = this._sha256Bytes(keyBytes);
+        }
+        while (keyBytes.length < blockSize) {
+            keyBytes.push(0);
+        }
+
+        var oKeyPad = [];
+        var iKeyPad = [];
+        for (var i = 0; i < blockSize; i++) {
+            oKeyPad.push(keyBytes[i] ^ 0x5c);
+            iKeyPad.push(keyBytes[i] ^ 0x36);
+        }
+
+        var innerHash = this._sha256Bytes(iKeyPad.concat(msgBytes));
+        var outerHash = this._sha256Bytes(oKeyPad.concat(innerHash));
+        return this._bytesToHex(outerHash);
+    },
+
+    _utf8ToBytes: function(str) {
+        var s = unescape(encodeURIComponent(str || ''));
+        var bytes = [];
+        for (var i = 0; i < s.length; i++) {
+            bytes.push(s.charCodeAt(i));
+        }
+        return bytes;
+    },
+
+    _bytesToHex: function(bytes) {
+        var hex = '';
+        for (var i = 0; i < bytes.length; i++) {
+            var h = (bytes[i] & 0xff).toString(16);
+            hex += (h.length === 1 ? '0' + h : h);
+        }
+        return hex;
+    },
+
+    _sha256Bytes: function(messageBytes) {
+        function rotr(x, n) {
+            return (x >>> n) | (x << (32 - n));
+        }
+
+        var K = [
+            0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+            0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+            0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+            0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+            0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+            0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+            0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+            0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+        ];
+
+        var H = [
+            0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+            0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+        ];
+
+        var bytes = messageBytes.slice();
+        var bitLen = bytes.length * 8;
+        bytes.push(0x80);
+        while ((bytes.length % 64) !== 56) {
+            bytes.push(0);
+        }
+
+        var highBits = Math.floor(bitLen / 0x100000000);
+        var lowBits = bitLen >>> 0;
+        bytes.push((highBits >>> 24) & 0xff, (highBits >>> 16) & 0xff, (highBits >>> 8) & 0xff, highBits & 0xff);
+        bytes.push((lowBits >>> 24) & 0xff, (lowBits >>> 16) & 0xff, (lowBits >>> 8) & 0xff, lowBits & 0xff);
+
+        var W = new Array(64);
+        for (var i = 0; i < bytes.length; i += 64) {
+            for (var t = 0; t < 16; t++) {
+                W[t] = ((bytes[i + t * 4] << 24) |
+                    (bytes[i + t * 4 + 1] << 16) |
+                    (bytes[i + t * 4 + 2] << 8) |
+                    (bytes[i + t * 4 + 3])) >>> 0;
+            }
+            for (var t2 = 16; t2 < 64; t2++) {
+                var s0 = rotr(W[t2 - 15], 7) ^ rotr(W[t2 - 15], 18) ^ (W[t2 - 15] >>> 3);
+                var s1 = rotr(W[t2 - 2], 17) ^ rotr(W[t2 - 2], 19) ^ (W[t2 - 2] >>> 10);
+                W[t2] = (W[t2 - 16] + s0 + W[t2 - 7] + s1) >>> 0;
+            }
+
+            var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+            for (var j = 0; j < 64; j++) {
+                var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+                var ch = (e & f) ^ ((~e) & g);
+                var temp1 = (h + S1 + ch + K[j] + W[j]) >>> 0;
+                var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+                var maj = (a & b) ^ (a & c) ^ (b & c);
+                var temp2 = (S0 + maj) >>> 0;
+
+                h = g;
+                g = f;
+                f = e;
+                e = (d + temp1) >>> 0;
+                d = c;
+                c = b;
+                b = a;
+                a = (temp1 + temp2) >>> 0;
+            }
+
+            H[0] = (H[0] + a) >>> 0;
+            H[1] = (H[1] + b) >>> 0;
+            H[2] = (H[2] + c) >>> 0;
+            H[3] = (H[3] + d) >>> 0;
+            H[4] = (H[4] + e) >>> 0;
+            H[5] = (H[5] + f) >>> 0;
+            H[6] = (H[6] + g) >>> 0;
+            H[7] = (H[7] + h) >>> 0;
+        }
+
+        var out = [];
+        for (var k = 0; k < H.length; k++) {
+            out.push((H[k] >>> 24) & 0xff, (H[k] >>> 16) & 0xff, (H[k] >>> 8) & 0xff, H[k] & 0xff);
+        }
+        return out;
+    },
+
+    type: 'RazorpayPaymentService'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-21 05:38:30</sys_created_on>
+        <sys_id>31dec021c3911314540bbefdd401312a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>RazorpayPaymentService</sys_name>
+        <sys_package display_value="Metro Ticket System" source="x_2315281_metro_0">9d4652b3c3601310540bbefdd40131dd</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Metro Ticket System">9d4652b3c3601310540bbefdd40131dd</sys_scope>
+        <sys_update_name>sys_script_include_31dec021c3911314540bbefdd401312a</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-21 05:38:30</sys_updated_on>
+    </sys_script_include>
+</record_update>
